@@ -75,25 +75,92 @@ for k, f in enumerate([523.25, 659.25, 783.99, 1046.5, 1318.5]):              # 
     add(bell(f, 2.6, .7), 4.55 + k * .07, .16, -.5 + k * .25)
 add(shimmer(2.0, 22, 2500, 6500, .6), 4.6, .09)
 
-# ---- six name cards: whoosh on throw, bell "ding" when it lands
-T_CARDS, SLOT = 6.6, 2.9
-notes = [783.99, 880.0, 987.77, 1174.66, 1318.51, 1567.98]                      # rising scale per VIP
-for i in range(6):
-    toss = T_CARDS + i * SLOT + (0.1 if i == 0 else 0.85)
-    pan = -.45 if i % 2 == 0 else .45
-    sw = sweep_noise(.45, 700, 4200, .8); sw *= env(len(sw), .25, .12, 1.5)
-    add(sw / np.abs(sw).max(), toss + .12, .20, pan * .5)
-    tap = noise_band(.05, 600, 3000) * env(int(.05 * SR), .001, .012)           # paper landing
-    add(tap / np.abs(tap).max(), toss + .78, .16, pan)
-    add(bell(notes[i], 2.4), toss + .80, .30, pan)
-    add(bell(notes[i] * 1.5, 1.6, .6), toss + .83, .10, pan)
-    add(shimmer(1.0, 7, 3000, 6500, .4), toss + .85, .06, pan)
+# ---- six name cards: 새별이 hops over, party popper + "ta-da!" fanfare + confetti + applause
+def popper():
+    n = int(.25 * SR); t = np.arange(n) / SR
+    thump = np.sin(2 * np.pi * np.cumsum(55 + 110 * np.exp(-t * 30)) / SR) * np.exp(-t * 22)   # 165->55 Hz drop
+    crack = sosfilt(butter(2, 2500, 'high', fs=SR, output='sos'), rng.standard_normal(n)) * np.exp(-t * 60)
+    return thump * .9 + crack * .8
 
-# ---- all cards glow (24.6s) and finale burst (27.1s)
+
+def rustle(dur=1.1):
+    n = int(dur * SR); s = sosfilt(butter(2, [3000, 9000], 'bandpass', fs=SR, output='sos'), rng.standard_normal(n))
+    grains = np.zeros(n)
+    for _ in range(int(60 * dur)):
+        k = int(rng.uniform(0, n - 400)); grains[k:k + 300] += rng.uniform(.3, 1) * np.exp(-np.arange(300) / 60)
+    return s * (0.15 + grains) * np.exp(-np.arange(n) / SR * 2.2)
+
+
+def brass(freq, dur):
+    n = int(dur * SR); t = np.arange(n) / SR
+    vib = 1 + .004 * np.sin(2 * np.pi * 5.5 * t) * np.minimum(1, t / .3)
+    ph = np.cumsum(freq * vib / SR)
+    saw = sum(np.sin(2 * np.pi * k * ph) / k for k in range(1, 14))
+    a = np.minimum(1, t / .025) * np.minimum(1, (dur - t) / .08) * (0.75 + .25 * np.exp(-t * 6))
+    bright = sosfilt(butter(2, min(freq * 6, 9000), 'low', fs=SR, output='sos'), saw)
+    return bright * a
+
+
+def tada(root):
+    """short pickup note, then a big major chord (ta-DA!)"""
+    third, fifth, octv = root * 2 ** (4 / 12), root * 2 ** (7 / 12), root * 2
+    pick = brass(fifth / 2, .13)
+    dur = 1.0
+    chord = brass(root, dur) + brass(third, dur) * .8 + brass(fifth, dur) * .8 + brass(octv, dur) * .6 + brass(root / 2, dur) * .6
+    out = np.zeros(int(1.2 * SR)); out[:len(pick)] += pick * 1.2
+    k = int(.15 * SR); out[k:k + len(chord)] += chord
+    return out / np.abs(out).max()
+
+
+def clap():
+    n = int(.06 * SR); t = np.arange(n) / SR
+    s = sosfilt(butter(2, [900, 3200], 'bandpass', fs=SR, output='sos'), rng.standard_normal(n))
+    return s * np.exp(-t * 70)
+
+
+def applause(dur=1.8, density=26):
+    n = int(dur * SR); s = np.zeros((n, 2)); c = 0
+    for _ in range(int(density * dur)):
+        tt = rng.uniform(0, dur) ** 1.3 / dur ** .3; k = int(tt * SR)
+        cl = clap() * rng.uniform(.4, 1) * np.exp(-tt * 1.4)
+        p = rng.uniform(.2, .8); m = min(len(cl), n - k)
+        s[k:k + m, 0] += cl[:m] * p; s[k:k + m, 1] += cl[:m] * (1 - p)
+    return s / max(1e-9, np.abs(s).max())
+
+
+def add_st(sig, t0, gain):
+    i = int(t0 * SR); m = min(len(sig), len(mix) - i); mix[i:i + m] += sig[:m] * gain
+
+
+def glide(f0, f1, dur, vib=0.0):
+    n = int(dur * SR); t = np.arange(n) / SR
+    f = f0 * (f1 / f0) ** (t / dur) * (1 + vib * np.sin(2 * np.pi * 9 * t))
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * t / dur)
+
+
+T_CARDS, SLOT, TRAVEL, POP = 6.6, 2.9, 0.7, 0.75
+roots = [261.63, 293.66, 329.63, 349.23, 392.0, 440.0]          # fanfare climbs C D E F G A
+for i in range(6):
+    s = T_CARDS + i * SLOT; p = s + POP
+    pan = -.4 if i % 2 == 0 else .4
+    add(glide(520, 1250, TRAVEL, .01), s, .07, pan)             # slide-whistle hop over
+    add(popper(), p - .03, .55, pan)
+    add(tada(roots[i]), p, .30, pan * .3)
+    add(rustle(), p + .02, .22, pan)
+    add_st(applause(1.9, 24), p + .12, .22)
+    for h in (0.12, 0.62, 1.12):                                 # little "boing" on each cheer hop
+        add(glide(330, 760, .16), s + TRAVEL + h, .06, pan)
+    add(shimmer(1.0, 8, 3000, 6500, .4), p + .1, .05, pan)
+
+# ---- all cards glow (24.6s) and finale burst (27.0s)
 add(shimmer(1.6, 18, 2500, 6000, .5), 24.6, .08)
-for k, f in enumerate([523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98, 2093.0]):
-    add(bell(f, 2.8, .7), 27.1 + k * .09, .17, -.6 + k * .2)
-add(shimmer(2.5, 30, 2500, 7000, .6), 27.2, .09)
+add(popper(), 26.97, .55, -.5); add(popper(), 27.09, .55, .5)
+add(tada(523.25), 27.0, .33)
+add(rustle(2.4), 27.05, .25)
+add_st(applause(3.0, 34), 27.1, .28)
+for k, f in enumerate([1046.5, 1318.5, 1567.98, 2093.0]):
+    add(bell(f, 2.2, .6), 27.25 + k * .08, .08, -.6 + k * .4)
+add(shimmer(2.5, 30, 2500, 7000, .6), 27.2, .08)
 
 # ---- light room reverb + fade out
 def reverb(x):
