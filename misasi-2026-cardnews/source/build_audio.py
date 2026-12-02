@@ -10,7 +10,7 @@ subs = json.load(open(f'{H}/subs.json'))
 
 # slide: (id, [(seg, gap_before)], tail, counts[(from_seg_start_offset_seg, to_seg)], dings)
 SLIDES = [
-    dict(id='cover', segs=([('c2', .6)] if REEL else [('c1', 1.1), ('c2', .3)]) + [('c3', .3)], tail=1.3),
+    dict(id='cover', segs=[('c2', .6), ('c3', .3)], tail=1.3),
     dict(id='total', segs=[('t1', .7), ('t2', .15), ('t3', .55)], tail=1.3,
          counts=[('t1', 't2')], dings=['t2', 't3']),
     dict(id='monthly', segs=[('m1', 1.0), ('m2', .15), ('m3', .5)], tail=1.3,
