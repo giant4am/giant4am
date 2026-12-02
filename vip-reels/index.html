@@ -58,6 +58,22 @@
            background:linear-gradient(100deg,transparent 40%,rgba(255,226,160,.55) 50%,transparent 60%); background-size:300% 100%; mix-blend-mode:overlay; }
   #light { left:0; top:0; width:540px; height:960px; pointer-events:none;
            background:radial-gradient(40% 60% at 50% 45%, rgba(255,220,150,.75), rgba(255,220,150,0) 70%); }
+  #outro { left:0; top:0; width:540px; height:960px; opacity:0; overflow:hidden;
+            background:radial-gradient(90% 60% at 50% 40%, #ffffff 0%, #f6eefb 45%, #e9dcf3 100%); }
+  #ologo { left:150px; top:280px; width:240px; height:241px; border-radius:50%; background:#fff; box-shadow:0 12px 30px rgba(108,25,135,.35); }
+  #ologo img { width:100%; height:100%; display:block; }
+  .ripple { left:270px; top:400px; width:10px; height:10px; margin:-5px 0 0 -5px; border-radius:50%; border:2px solid rgba(160,90,200,.5); }
+  #oglow { left:270px; top:400px; width:10px; height:10px; margin:-5px; border-radius:50%;
+           background:radial-gradient(circle, rgba(242,120,170,.55), rgba(242,120,170,0) 70%); }
+  #osweep { left:150px; top:280px; width:240px; height:241px; border-radius:50%; overflow:hidden; mix-blend-mode:screen; }
+  #osweep div { position:absolute; top:-20%; width:40%; height:140%; left:-60%; transform:rotate(18deg);
+                background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent); }
+  #otext { width:540px; top:575px; text-align:center; }
+  #otext .l1 { font-family:'Gowun Batang',serif; font-weight:700; font-size:34px; color:#4a1a6b; letter-spacing:.08em; padding-left:.08em; }
+  #otext .l2 { font-family:'Gowun Batang',serif; font-weight:700; font-size:23px; color:#8e4fc4; margin-top:16px; letter-spacing:.06em; }
+  #otext .l3 { font-family:'Cinzel',serif; font-size:12px; letter-spacing:.5em; padding-left:.5em; color:#a8834c; margin-top:14px; }
+  #otext .bar { width:0; height:1px; margin:18px auto 0; background:linear-gradient(90deg,transparent,#d9b46a,transparent); }
+  .ochar { display:inline-block; }
   .p { position:absolute; left:0; top:0; pointer-events:none; }
   #hint { position:fixed; bottom:8px; left:0; right:0; text-align:center; color:#888; font:12px sans-serif; }
 </style>
@@ -76,6 +92,15 @@
   <div id="shadow" class="abs"></div>
   <div id="char" class="abs"><img src="character.png" alt=""></div>
   <div id="spot" class="abs"></div>
+  </div>
+  <div id="outro" class="abs">
+    <div id="oglow" class="abs"></div>
+    <div class="ripple abs"></div><div class="ripple abs"></div><div class="ripple abs"></div>
+    <div id="ologo" class="abs"><img src="misasi_logo.png" alt="MISASI"></div>
+    <div id="osweep" class="abs"><div></div></div>
+    <div id="otext" class="abs"><div class="l1" id="ol1">미래를 사는 시간</div><div class="bar" id="obar"></div>
+      <div class="l2" id="ol2">‘미사시’ 커뮤니티</div><div class="l3" id="ol3">MISASI COMMUNITY</div></div>
+    <div id="ofx"></div>
   </div>
   <div id="flash" class="abs"></div>
   <div id="light" class="abs"></div>
@@ -99,7 +124,7 @@ const SLOT_XY=[[155,272],[385,272],[155,387],[385,387],[155,502],[385,502]]; // 
 const SMALL=0.62;
 const T_OPEN=3.6, T_DOOR=5.0, T_CARDS=6.6, SLOT=2.9;
 const T_ALL=T_CARDS+NAMES.length*SLOT;   // 24.0
-const T_END=T_ALL+2.8, TOTAL=T_END+4.2;   // 31.0
+const T_END=T_ALL+2.8, T_OUT=T_END+4.0, TOTAL=T_OUT+6.6;   // outro 30.8 -> 37.4
 const TRAVEL=0.7;
 // every name gets its own entrance: [style, start offset, impact offset] (seconds from slot start)
 const FX=[['drop',0.70,1.02],['spin',0.70,1.20],['stamp',0.75,0.97],['slide',0.70,1.05],['rocket',0.75,1.30],['grand',1.75,2.00]];
@@ -134,6 +159,9 @@ for(let i=0;i<NAMES.length;i++){
 for(let k=0;k<90;k++) parts.push({kind:'rain',el:conf(),x0:20+R()*500,delay:R()*2.2,dur:2.2+R()*1.2,sway:R()*6.28,spin:(R()-.5)*900,flip:3+R()*6});
 for(let k=0;k<16;k++) parts.push({kind:'heart',el:mk('♥',R()<.5?'#ef74a0':'#c25bb0',10+R()*10),ang:R()*6.283,dist:90+R()*120,delay:R()*0.6,dur:1.3+R()*.8});
 
+const oparts=[]; for(let k=0;k<26;k++){const d=document.createElement('div');d.className='p';d.innerHTML=k%3?'✦':'♥';
+  d.style.color=['#d9b46a','#ef74a0','#a066d0'][k%3];d.style.fontSize=(9+R()*10)+'px';$('ofx').appendChild(d);
+  oparts.push({el:d,ang:R()*6.283,dist:130+R()*120,delay:R()*1.4,dur:1.4+R()*1.0});}
 const stand=i=>({x:SLOT_XY[i][0], y:SLOT_XY[i][1]+52+146, s:SMALL});
 function lerpPose(a,b,q,h=70){const e=eio(q);return {x:a.x+(b.x-a.x)*e, y:a.y+(b.y-a.y)*e-Math.sin(q*Math.PI)*h, s:a.s+(b.s-a.s)*e};}
 function pose(t){
@@ -243,6 +271,31 @@ function render(t){
     c.style.boxShadow=`0 10px 22px rgba(60,40,20,.13),0 0 ${zoom*18+flash*30}px rgba(242,193,78,${Math.min(1,Math.max(zoom*0.45,flash*0.8))})`;
   });
 
+
+  // ---- outro: MISASI logo + "미래를 사는 시간"
+  const ow=prog(t,T_OUT,T_OUT+0.7);
+  $('outro').style.opacity=eo(ow);
+  $('outro').style.clipPath=`circle(${eo(ow)*120}% at 50% 42%)`;
+  const lg=prog(t,T_OUT+0.35,T_OUT+1.25);
+  $('ologo').style.opacity=lg>0?1:0;
+  $('ologo').style.transform=`rotate(${(1-eo(lg))*-200}deg) scale(${lg>0?0.1+0.9*back(lg):0})`;
+  const breathe=t>T_OUT+1.3?1+Math.sin((t-T_OUT-1.3)*2.4)*0.015:1;
+  $('ologo').querySelector('img').style.transform=`scale(${breathe})`;
+  const gl=prog(t,T_OUT+1.0,T_OUT+2.2); const gsz=40+eo(gl)*380;
+  $('oglow').style.width=$('oglow').style.height=gsz+'px'; $('oglow').style.margin=(-gsz/2)+'px';
+  $('oglow').style.opacity=gl>0?(1-gl*.55):0;
+  document.querySelectorAll('.ripple').forEach((r,k)=>{const q=prog(t,T_OUT+1.05+k*.35,T_OUT+2.6+k*.35);
+    const d=10+eo(q)*520; r.style.width=r.style.height=d+'px'; r.style.margin=(-d/2)+'px'; r.style.opacity=q>0&&q<1?(1-q)*.9:0;});
+  const os=prog(t,T_OUT+1.4,T_OUT+2.2); $('osweep').querySelector('div').style.left=(-60+os*180)+'%';
+  const l1=prog(t,T_OUT+1.6,T_OUT+2.4); $('ol1').style.opacity=eo(l1); $('ol1').style.letterSpacing=(0.4-0.32*eo(l1))+'em';
+  $('ol1').style.filter=`blur(${(1-eo(l1))*6}px)`;
+  const br=prog(t,T_OUT+2.2,T_OUT+2.9); $('obar').style.width=eo(br)*180+'px';
+  const l2=prog(t,T_OUT+2.4,T_OUT+3.0); $('ol2').style.opacity=eo(l2); $('ol2').style.transform=`translateY(${(1-eo(l2))*14}px)`;
+  const l3=prog(t,T_OUT+2.8,T_OUT+3.5); $('ol3').style.opacity=eo(l3);
+  for(const p of oparts){const q=prog(t,T_OUT+1.1+p.delay,T_OUT+1.1+p.delay+p.dur);
+    if(q<=0||q>=1){p.el.style.opacity=0;continue;}
+    const d=p.dist*eo(q); p.el.style.opacity=Math.sin(q*Math.PI);
+    p.el.style.transform=`translate(${270+Math.cos(p.ang)*d}px,${400+Math.sin(p.ang)*d*.9}px) scale(${.4+Math.sin(q*Math.PI)*.8}) rotate(${q*140}deg)`;}
   $('stage').style.opacity=1-prog(t,TOTAL-0.6,TOTAL);
 
   for(const p of parts){
@@ -273,7 +326,7 @@ function render(t){
 
 function fit(){const s=Math.min(innerWidth/W,(innerHeight-24)/H);const f=$('fit');f.style.width=W*s+'px';f.style.height=H*s+'px';$('stage').style.transform=`scale(${s})`;}
 window.__render=render; window.__TOTAL=TOTAL;
-window.__TIMES={A:NAMES.map((_,i)=>A(i)),B:NAMES.map((_,i)=>B(i)),S:NAMES.map((_,i)=>slotStart(i)),T_END,T_ALL};
+window.__TIMES={A:NAMES.map((_,i)=>A(i)),B:NAMES.map((_,i)=>B(i)),S:NAMES.map((_,i)=>slotStart(i)),T_END,T_ALL,T_OUT,TOTAL};
 if(location.hash==='#capture'){$('hint').remove();$('fit').style.width=W+'px';$('fit').style.height=H+'px';render(0);}
 else{fit();addEventListener('resize',fit);let st=null;document.body.addEventListener('click',()=>st=null);
   const loop=n=>{if(st===null)st=n;render(((n-st)/1000)%TOTAL);requestAnimationFrame(loop);};document.fonts.ready.then(()=>requestAnimationFrame(loop));}

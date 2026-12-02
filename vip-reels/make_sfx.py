@@ -4,7 +4,7 @@ from scipy.signal import butter, sosfilt
 from scipy.io import wavfile
 
 SR = 44100
-TOTAL = 31.0
+TOTAL = 37.4
 rng = np.random.default_rng(3)
 mix = np.zeros((int(SR * TOTAL), 2))
 
@@ -261,6 +261,17 @@ add_st(crowd_cheer(3.6, 50), TE + .05, .55)
 add_st(applause(3.8, 60), TE + .1, .5)
 add(whistle(), TE + .7, .12, -.5); add(whistle(), TE + 1.6, .10, .5)
 add(shimmer(2.5, 25, 2500, 7000, .6), TE + .1, .06)
+
+# ---- outro (30.8s): wipe to the MISASI logo
+TO = 30.8
+add(whoosh(.9, 300, 3800), TO - .15, .28)
+sw2 = whoosh(.9, 700, 3000); sw2 *= .6 + .4 * np.sin(2 * np.pi * 10 * tt(len(sw2) / SR))[:len(sw2)]
+add(sw2, TO + .35, .25)
+add(boom(1.8), TO + 1.0, .45); add(shing(), TO + 1.0, .22)
+add(shimmer(2.6, 30, 2500, 7000, .7), TO + 1.05, .08)
+air = bp(rng.standard_normal(int(5.5 * SR)), 250, 2200); air = norm(air) * np.minimum(1, tt(5.5) / 1.2) * np.minimum(1, (5.5 - tt(5.5)) / 1.5)
+add(air, TO + .9, .06)
+add(shimmer(1.2, 10, 3000, 6500, .5), TO + 1.6, .05)
 
 # ---- light room reverb + fade out
 def reverb(x):
