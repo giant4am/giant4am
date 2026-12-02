@@ -3,13 +3,14 @@ import numpy as np
 
 H = os.path.dirname(os.path.abspath(__file__))
 SR = 44100
+REEL = bool(os.environ.get('REEL')); SUF = '_reel' if REEL else ''
 FPS = 30
 lines = json.load(open(f'{H}/lines.json'))
 subs = json.load(open(f'{H}/subs.json'))
 
 # slide: (id, [(seg, gap_before)], tail, counts[(from_seg_start_offset_seg, to_seg)], dings)
 SLIDES = [
-    dict(id='cover', segs=[('c1', 1.1), ('c2', .3), ('c3', .3)], tail=1.3),
+    dict(id='cover', segs=([('c2', .6)] if REEL else [('c1', 1.1), ('c2', .3)]) + [('c3', .3)], tail=1.3),
     dict(id='total', segs=[('t1', .7), ('t2', .15), ('t3', .55)], tail=1.3,
          counts=[('t1', 't2')], dings=['t2', 't3']),
     dict(id='monthly', segs=[('m1', 1.0), ('m2', .15), ('m3', .5)], tail=1.3,
@@ -118,7 +119,7 @@ def build():
         # fade in/out
         f = int(.08 * SR); mix[:f] *= np.linspace(0, 1, f); mix[-int(.4*SR):] *= np.linspace(1, 0, int(.4*SR))
         mix = np.clip(mix, -1, 1)
-        with wave.open(f'{H}/audio_{sl["id"]}.wav', 'wb') as w:
+        with wave.open(f'{H}/audio_{sl["id"]}{SUF}.wav', 'wb') as w:
             w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
             w.writeframes((mix * 32767).astype(np.int16).tobytes())
         # per-frame speaking envelope
@@ -128,7 +129,7 @@ def build():
         env = [round(min(1, v / mx * 1.6), 3) for v in env]
         tl['slides'].append(dict(id=sl['id'], dur=round(nf / FPS, 3), frames=nf, segs=segs, env=env))
         print(sl['id'], round(nf / FPS, 2), 's')
-    json.dump(tl, open(f'{H}/timeline.json', 'w'), ensure_ascii=False)
+    json.dump(tl, open(f'{H}/timeline{SUF}.json', 'w'), ensure_ascii=False)
 
 
 build()

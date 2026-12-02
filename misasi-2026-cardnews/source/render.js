@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path'), { spawn } = require('child_process');
 const H = __dirname;
 const REEL = !!process.env.REEL; const VH = REEL ? 1920 : 1350; const OUT = REEL ? 'out_reel' : 'out';
-const TL = JSON.parse(fs.readFileSync(path.join(H, 'timeline.json'), 'utf8'));
+const TL = JSON.parse(fs.readFileSync(path.join(H, REEL ? 'timeline_reel.json' : 'timeline.json'), 'utf8'));
 (async () => {
   const browser = await chromium.launch({ args: ['--allow-file-access-from-files'] });
   const page = await browser.newPage({ viewport: { width: 1080, height: VH }, deviceScaleFactor: 1 });
@@ -27,7 +27,7 @@ const TL = JSON.parse(fs.readFileSync(path.join(H, 'timeline.json'), 'utf8'));
       const sd = TL.slides[i];
       const out = path.join(H, OUT, `${String(i + 1).padStart(2, '0')}_${sd.id}.mp4`);
       const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', '30', '-c:v', 'mjpeg', '-i', '-',
-        '-i', path.join(H, `audio_${sd.id}.wav`), '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p',
+        '-i', path.join(H, `audio_${sd.id}${REEL ? '_reel' : ''}.wav`), '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p',
         '-profile:v', 'high', '-r', '30', '-c:a', 'aac', '-b:a', '192k', '-ar', '44100', '-shortest', '-movflags', '+faststart', out]);
       ff.stderr.on('data', d => process.stderr.write(d));
       const done = new Promise(r => ff.on('close', r));
