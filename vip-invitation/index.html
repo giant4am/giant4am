@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MISASI VIP 초대장</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Cinzel:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --purple:#6c1987; --deep:#4a0f60; --gold:#a8834c; --gold-l:#d9b46a; }
+  html,body { margin:0; height:100%; background:#1a1020; }
+  body { display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  #fit { position:relative; }
+  #stage { position:absolute; left:0; top:0; width:1122px; height:752px; overflow:hidden;
+           background:#fff; transform-origin:0 0; }
+  #bg { position:absolute; inset:0; width:1122px; height:752px; }
+  .abs { position:absolute; left:0; top:0; will-change:transform,opacity; }
+  #char { width:180px; height:218px; }
+  #char img { width:100%; height:100%; display:block; }
+  #shadow { width:120px; height:16px; border-radius:50%; background:rgba(74,15,96,.18); filter:blur(3px); }
+  #card { width:420px; text-align:center; }
+  #card .no { font-family:'Cinzel',serif; font-weight:500; font-size:15px; letter-spacing:.42em;
+              color:var(--gold); padding-left:.42em; }
+  #card .name { font-family:'Gowun Batang',serif; font-weight:700; font-size:54px; color:var(--purple);
+                letter-spacing:.06em; margin-top:10px; white-space:nowrap; }
+  #card .rule { width:140px; height:1px; margin:14px auto 0;
+                background:linear-gradient(90deg,transparent,var(--gold-l),transparent); }
+  #final { width:460px; text-align:center; }
+  #final .ttl { font-family:'Cinzel',serif; font-weight:700; font-size:19px; letter-spacing:.38em;
+                color:var(--gold); padding-left:.38em; }
+  #final .row { font-family:'Gowun Batang',serif; font-weight:700; font-size:24px; color:var(--purple);
+                margin-top:16px; white-space:nowrap; }
+  #final .row span { display:inline-block; margin:0 7px; }
+  #final .row i { font-style:normal; color:var(--gold-l); font-size:16px; vertical-align:middle; }
+  .p { position:absolute; left:0; top:0; pointer-events:none; }
+  #hint { position:fixed; bottom:10px; left:0; right:0; text-align:center; color:#b9a6c4;
+          font:13px/1.4 sans-serif; }
+</style>
+</head>
+<body>
+<div id="fit">
+  <div id="stage">
+    <img id="bg" src="invitation_clean.png" alt="">
+    <div id="card" class="abs"><div class="no" id="no">VIP · 01</div><div class="name" id="nm"></div><div class="rule"></div></div>
+    <div id="final" class="abs">
+      <div class="ttl">WELCOME, VIP</div>
+      <div class="row" id="r1"></div>
+      <div class="row" id="r2"></div>
+    </div>
+    <div id="fx"></div>
+    <div id="shadow" class="abs"></div>
+    <div id="char" class="abs"><img src="character.png" alt="미사시 캐릭터"></div>
+  </div>
+</div>
+<div id="hint">화면을 클릭하면 처음부터 다시 재생됩니다</div>
+<script>
+const NAMES = ['드림소운','쿠킹밀리','단아한재경','와이키키','행복박사'];
+const W = 1122, H = 752;
+const CX = 867;               // right panel centre (aligned to logo)
+const GROUND = 712;           // feet line
+const POS = [867, 712, 985, 752, 955];   // character x for each name
+const T_IN = 1.0, T_WALK = 3.0, SLOT = 3.4;
+const T_FINAL = T_WALK + NAMES.length * SLOT;   // 20.0
+const TOTAL = T_FINAL + 5.5;                    // 25.5
+
+const $ = id => document.getElementById(id);
+const stage = $('stage'), ch = $('char'), sh = $('shadow'), card = $('card'), fin = $('final'), fx = $('fx');
+$('r1').innerHTML = NAMES.slice(0,3).map(n=>`<span>${n}</span>`).join('<i>♥</i>');
+$('r2').innerHTML = NAMES.slice(3).map(n=>`<span>${n}</span>`).join('<i>♥</i>');
+const finSpans = [...fin.querySelectorAll('.row span')];
+
+const clamp = (v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const prog = (t,a,b)=>clamp((t-a)/(b-a));
+const eo = x=>1-Math.pow(1-x,3);
+const eio = x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const back = x=>{const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2);};
+function rng(seed){return ()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};}
+
+// particles: hearts rising from the character + sparkles around the name
+const R = rng(7), parts = [];
+function mk(html, color, size){const d=document.createElement('div');d.className='p';d.innerHTML=html;
+  d.style.color=color;d.style.fontSize=size+'px';fx.appendChild(d);return d;}
+for (let i=0;i<NAMES.length+1;i++){
+  const n = i<NAMES.length?9:22;
+  for (let k=0;k<n;k++){
+    const heart = R()<.55;
+    parts.push({slot:i, heart, el:mk(heart?'♥':'✦', heart?(R()<.5?'#ef74a0':'#c25bb0'):'#d9b46a', heart?12+R()*12:9+R()*10),
+      delay:R()*0.9, dur:1.3+R()*0.8, dx:(R()-.5)*(i<NAMES.length?220:420), rise:120+R()*200, sway:R()*6.28,
+      ox:(R()<.5?-1:1)*(i<NAMES.length?140+R()*50:200+R()*0), oy:(R()-.5)*(i<NAMES.length?110:150)});
+  }
+}
+
+function charX(t){
+  if (t<T_WALK) return 1230 + (POS[0]-1230)*eio(prog(t,T_IN,T_WALK));
+  for (let i=1;i<NAMES.length;i++){ const s=T_WALK+i*SLOT; if (t<s+0.9) return t<s?POS[i-1]:POS[i-1]+(POS[i]-POS[i-1])*eio(prog(t,s,s+0.9)); }
+  const s=T_FINAL; return POS[4]+(CX-POS[4])*eio(prog(t,s,s+0.9));
+}
+function walking(t){
+  if (t>T_IN && t<T_WALK) return true;
+  for (let i=1;i<=NAMES.length;i++){const s=T_WALK+i*SLOT; if(t>s&&t<s+0.9) return true;}
+  return false;
+}
+function hopAt(t){ // returns [lift, squash]
+  const starts=[];
+  for (let i=0;i<NAMES.length;i++) starts.push(T_WALK+i*SLOT+(i===0?0.15:1.0));
+  starts.push(T_FINAL+1.0, T_FINAL+1.6, T_FINAL+2.2);
+  for (const s of starts){
+    if (t>=s-0.12&&t<s) {const q=prog(t,s-0.12,s); return [0, Math.sin(q*Math.PI)*0.10];}
+    if (t>=s&&t<s+0.5){const q=prog(t,s,s+0.5); return [Math.sin(q*Math.PI)*38, -Math.sin(q*Math.PI)*0.05];}
+    if (t>=s+0.5&&t<s+0.62){const q=prog(t,s+0.5,s+0.62); return [0, Math.sin(q*Math.PI)*0.08];}
+  }
+  return [0,0];
+}
+
+function render(t){
+  // invitation intro
+  const a = eo(prog(t,0,T_IN));
+  $('bg').style.opacity = a; $('bg').style.transform = `scale(${1.04-0.04*a})`;
+
+  // character
+  const x = charX(t); let y = GROUND, rot = 0, sq = 0;
+  if (walking(t)){ const ph=t*9; y -= Math.abs(Math.sin(ph))*12; rot = Math.sin(ph)*5; }
+  else { y -= Math.sin(t*2.2)*2.5; rot = Math.sin(t*1.4)*1.5; }
+  const [lift,s2] = hopAt(t); y -= lift; sq += s2;
+  ch.style.transform = `translate(${x-90}px,${y-218}px) rotate(${rot}deg) scale(${1+sq},${1-sq})`;
+  ch.style.transformOrigin = '50% 100%';
+  const sScale = 1 - Math.min(lift,40)/80;
+  sh.style.transform = `translate(${x-60}px,${GROUND-10}px) scale(${sScale})`;
+  sh.style.opacity = a;
+
+  // name cards
+  let shown=false;
+  for (let i=0;i<NAMES.length;i++){
+    const s=T_WALK+i*SLOT+(i===0?0.35:1.2), e=T_WALK+(i+1)*SLOT+0.15;
+    if (t>=s-0.01 && t<e){
+      shown=true;
+      $('nm').textContent=NAMES[i]; $('no').textContent='VIP · 0'+(i+1);
+      const pin=prog(t,s,s+0.7), pout=prog(t,e-0.55,e);
+      const sc = 0.7+0.3*back(pin) + 0.06*eo(pout);
+      const op = clamp(pin*1.6) * (1-pout);
+      card.style.opacity=op;
+      card.style.filter=`blur(${(1-clamp(pin*1.5))*8 + pout*6}px)`;
+      card.style.transform=`translate(${CX-210}px,${150 - eo(pout)*30}px) scale(${sc})`;
+      card.querySelector('.name').style.letterSpacing = (0.3-0.24*eo(pin))+'em';
+    }
+  }
+  if(!shown) card.style.opacity=0;
+
+  // finale
+  const f0=T_FINAL+0.8, fp=prog(t,f0,f0+0.8);
+  fin.style.opacity = eo(fp);
+  fin.style.transform = `translate(${CX-230}px,${92+(1-eo(fp))*14}px)`;
+  finSpans.forEach((sp,k)=>{const q=prog(t,f0+0.4+k*0.28,f0+0.9+k*0.28);
+    sp.style.opacity=q; sp.style.transform=`translateY(${(1-eo(q))*14}px) scale(${0.8+0.2*back(q)})`;});
+  // fade everything to loop
+  stage.style.opacity = 1 - prog(t,TOTAL-0.6,TOTAL);
+
+  // particles
+  for (const p of parts){
+    const base = p.slot<NAMES.length ? T_WALK+p.slot*SLOT+(p.slot===0?0.3:1.15) : T_FINAL+1.0;
+    const q = prog(t, base+p.delay, base+p.delay+p.dur);
+    if (q<=0||q>=1){ p.el.style.opacity=0; continue; }
+    let px,py;
+    if (p.heart){ // from the heart the character holds
+      const hx = charX(base+p.delay), hy = GROUND-90;
+      px = hx + p.dx*eo(q) + Math.sin(q*6+p.sway)*12; py = hy - p.rise*eo(q);
+    } else { // twinkle around the name
+      px = CX + p.ox; py = (p.slot<NAMES.length?205:170) + p.oy;
+    }
+    const op = p.heart ? Math.sin(q*Math.PI) : Math.pow(Math.sin(q*Math.PI),2);
+    p.el.style.opacity = op;
+    p.el.style.transform = `translate(${px}px,${py}px) scale(${p.heart?0.6+0.6*q:0.4+Math.sin(q*Math.PI)}) rotate(${p.heart?Math.sin(q*5+p.sway)*20:q*90}deg)`;
+  }
+}
+
+// fit to window
+function fit(){
+  const s = Math.min(innerWidth/W, (innerHeight-30)/H);
+  const f=$('fit'); f.style.width=W*s+'px'; f.style.height=H*s+'px';
+  stage.style.transform=`scale(${s})`;
+}
+addEventListener('resize',fit);
+
+window.__render = render; window.__TOTAL = TOTAL;
+const capture = location.hash==='#capture';
+if (capture){ $('hint').remove(); document.body.style.background='#fff';
+  $('fit').style.width=W+'px'; $('fit').style.height=H+'px'; render(0); }
+else {
+  fit();
+  let start = null;
+  document.body.addEventListener('click',()=>{start=null;});
+  const loop = now=>{ if(start===null) start=now; render(((now-start)/1000)%TOTAL); requestAnimationFrame(loop); };
+  document.fonts.ready.then(()=>requestAnimationFrame(loop));
+}
+</script>
+</body>
+</html>
