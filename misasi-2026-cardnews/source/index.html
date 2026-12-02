@@ -74,7 +74,7 @@ cover:{dark:1,html:i=>`<div class="bg dark"></div>${sparks(40,7)}
  <img id="logo" class="abs" src="logo.png" style="left:390px;top:200px;width:300px">
  <div class="abs" id="pill" style="left:0;right:0;top:600px;text-align:center"><span style="display:inline-block;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.5);color:#fff;font-weight:800;font-size:28px;padding:10px 26px;border-radius:40px;letter-spacing:.06em">2026 미사시 습관챌린지 연간 결산</span></div>
  <div class="abs" style="left:50px;right:50px;top:680px;text-align:center;font-family:J;color:#fff;font-size:76px;line-height:1.2">
-  <div class="ln">59명이 11개월 동안</div>
+  <div class="ln">올해 우리가 11개월 동안</div>
   <div class="ln">쌓은 습관 <span style="color:#FFD6E8">302만 점,</span></div>
   <div class="ln" style="font-size:60px">그중 <span style="color:#FFE27A">190만 점</span>이 기부가 됩니다</div></div>`},
 total:{html:i=>`<div class="bg light"></div>${hdr(i)}
@@ -82,8 +82,8 @@ total:{html:i=>`<div class="bg light"></div>${hdr(i)}
  <div class="abs card" id="bigcard" style="left:60px;right:60px;top:380px;height:260px;display:flex;align-items:center;justify-content:center;gap:14px">
   <span class="num" id="big" style="font-size:150px;color:var(--purple)">0</span><span style="font-family:J;font-size:70px;color:var(--pink);margin-top:40px">점</span></div>
  ${track('trk','LOCK ✓')}
- <div class="abs" style="left:60px;right:60px;top:680px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:22px">
-  ${[['참여 회원','59','명'],['활동 기간','11','개월'],['1인 평균','<span id="avg">0</span>','점']].map((c,k)=>`<div class="card st" style="padding:28px 24px;text-align:center"><div style="font-size:24px;font-weight:700;color:var(--mute)">${c[0]}</div><div style="margin-top:8px"><span class="num" style="font-size:${k==2?50:64}px;color:var(--plum)">${c[1]}</span><span style="font-size:28px;font-weight:800;color:var(--pink)"> ${c[2]}</span></div></div>`).join('')}
+ <div class="abs" style="left:60px;right:60px;top:680px;display:grid;grid-template-columns:1fr 1fr;gap:22px">
+  ${[['활동 기간','11','개월'],['1인 평균','<span id="avg">0</span>','점']].map((c,k)=>`<div class="card st" style="padding:28px 24px;text-align:center"><div style="font-size:24px;font-weight:700;color:var(--mute)">${c[0]}</div><div style="margin-top:8px"><span class="num" style="font-size:64px;color:var(--plum)">${c[1]}</span><span style="font-size:28px;font-weight:800;color:var(--pink)"> ${c[2]}</span></div></div>`).join('')}
  </div>`},
 monthly:{html:i=>{const max=420000,x0=110,bw=78,ch=430,y0=830;let b='';MONTH.forEach((v,k)=>{const x=x0+k*bw;b+=`<div class="abs mb" data-h="${v/max*ch}" style="left:${x}px;width:30px;bottom:${H-y0}px;height:0;background:linear-gradient(#9B5BC2,#6B2F94);border-radius:10px 10px 4px 4px"></div><div class="abs db" data-h="${DON[k]/max*ch}" style="left:${x+33}px;width:30px;bottom:${H-y0}px;height:0;background:linear-gradient(#F7A9C8,#EE6FA3);border-radius:10px 10px 4px 4px"></div><div class="abs" style="left:${x-4}px;width:70px;top:${y0+12}px;text-align:center;font-weight:700;font-size:22px;color:var(--mute)">${k+1}월</div>`});
  return `<div class="bg light"></div>${hdr(i)}
@@ -131,7 +131,7 @@ outro:{dark:1,html:i=>`<div class="bg dark"></div>${sparks(46,23)}
 
 function build(i){
   const sd=TL.slides[i], cfg=SL[sd.id];
-  stage.innerHTML=cfg.html(i)+`<img id="char" src="char.png"><div id="bubble"><span class="who">미사 공주</span><span id="btxt"></span></div>`;
+  stage.innerHTML=cfg.html(i)+`<img id="char" src="char.png"><div id="bubble"><span class="who">새별이</span><span id="btxt"></span></div>`;
   stage.className=cfg.dark?'dark':'';
   S={sd,cfg}; built=i;
 }
@@ -195,12 +195,11 @@ monthly(t){
   dp.setAttribute('d',`M${pts[0]} L${pts[1]} L${pts[2]}`); const L=260; dp.style.strokeDasharray=`${L*eOut(prog(t,c+1.2,c+2.2))} 1000`; dp.style.strokeDashoffset=0;
 },
 category(t){
-  const a=seg('k1').s,b=seg('k2').s,c=seg('k3').s;
+  const a=seg('k1').s,b=seg('k2').s,c=b+.6;
   document.querySelectorAll('.crow').forEach((r,k)=>{const q=eOut(prog(t,.35+k*.1,.9+k*.1)); setT(r,{opacity:q,transform:`translateX(${(1-q)*-60}px)`});});
   document.querySelectorAll('.cbar').forEach((el,k)=>{const end=k==0?b:(k==1?c:b+.3+k*.1); const st=k<2?a+k*.3:a+.5+k*.15; el.style.width=(+el.dataset.w*100*eInOut(prog(t,st,end)))+'%'; });
   document.querySelectorAll('.cn').forEach((el,k)=>{const end=k==0?b:(k==1?c:b+.3+k*.1); const st=k<2?a+k*.3:a+.5+k*.15; el.textContent=fmt(+el.dataset.v*eInOut(prog(t,st,end)));});
   trackTo($('#trk'),46,390,988,86,prog(t,b,b+.5));
-  if(t>c){const q=eInOut(prog(t,c,c+.5)); setT($('#trk'),{top:lerp(390,476,q)+'px'});}
 },
 top10(t){
   const r1=seg('r1').s,r2=seg('r2').s,r3=seg('r3').s,r4=seg('r4').s;
