@@ -41,10 +41,15 @@ body{font-family:P,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiase
 .track i:nth-child(4){right:0;bottom:0;border-left:none;border-top:none;border-bottom-right-radius:10px}
 .track b:empty{display:none}.track b{position:absolute;left:0;top:-44px;background:var(--pink);color:#fff;font-size:20px;font-weight:800;padding:5px 12px;border-radius:10px;letter-spacing:.06em;white-space:nowrap}
 .spark{position:absolute;border-radius:50%;background:#fff}
+body.reel,html.reel{height:1920px}
+body.reel #stage{top:230px;overflow:visible}
+body.reel .bg{top:-230px;bottom:-340px}
+body.reel #bubble{right:130px}
 </style></head>
 <body><div id="stage"></div>
 <script>
 const TL = window.TIMELINE;
+if(window.REEL){document.documentElement.classList.add('reel');document.body.classList.add('reel');}
 const W=1080,H=1350;
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const lerp=(a,b,t)=>a+(b-a)*t;

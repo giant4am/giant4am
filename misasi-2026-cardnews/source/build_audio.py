@@ -5,10 +5,11 @@ H = os.path.dirname(os.path.abspath(__file__))
 SR = 44100
 FPS = 30
 lines = json.load(open(f'{H}/lines.json'))
+subs = json.load(open(f'{H}/subs.json'))
 
 # slide: (id, [(seg, gap_before)], tail, counts[(from_seg_start_offset_seg, to_seg)], dings)
 SLIDES = [
-    dict(id='cover', segs=[('c1', 1.1), ('c2', .35)], tail=1.3),
+    dict(id='cover', segs=[('c1', 1.1), ('c2', .3), ('c3', .3)], tail=1.3),
     dict(id='total', segs=[('t1', .7), ('t2', .15), ('t3', .55)], tail=1.3,
          counts=[('t1', 't2')], dings=['t2', 't3']),
     dict(id='monthly', segs=[('m1', 1.0), ('m2', .15), ('m3', .5)], tail=1.3,
@@ -93,7 +94,7 @@ def build():
         cur = 0.0; segs = {}; clips = []
         for k, gap in sl['segs']:
             cur += gap; x = load(k)
-            segs[k] = dict(s=round(cur, 3), e=round(cur + len(x) / SR, 3), text=lines[k])
+            segs[k] = dict(s=round(cur, 3), e=round(cur + len(x) / SR, 3), text=subs.get(k, lines[k]))
             clips.append((cur, x)); cur += len(x) / SR
         dur = cur + sl['tail']
         n = int(np.ceil(dur * FPS)) * SR // FPS
