@@ -20,7 +20,7 @@ body{font-family:P,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiase
 .hdr img{width:58px;height:58px}
 .hdr .brand{font-weight:800;font-size:26px;letter-spacing:.08em;color:var(--purple)}
 .hdr .sub{font-weight:600;font-size:22px;color:var(--mute)}
-.hdr .pg{margin-left:auto;font-weight:800;font-size:22px;color:var(--purple);background:#fff;border:2px solid #E3D3EC;border-radius:40px;padding:8px 18px}
+.hdr .pg{margin-left:auto;font-weight:800;font-size:27px;color:var(--purple);background:#fff;border:2px solid #E3D3EC;border-radius:40px;padding:8px 18px}
 .dark .hdr .brand,.dark .hdr .sub{color:#fff}
 .title{position:absolute;left:60px;right:60px;top:150px;font-family:J;font-size:66px;line-height:1.18;color:var(--plum)}
 .title em{font-style:normal;color:var(--pink)}
@@ -45,6 +45,11 @@ body.reel,html.reel{height:1920px}
 body.reel #stage{top:230px;overflow:visible}
 body.reel .bg{top:-230px;bottom:-340px}
 body.reel #bubble{right:130px}
+#pgx{position:absolute;right:60px;top:52px;z-index:22;font-weight:800;font-size:28px;color:#fff;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.55);border-radius:40px;padding:8px 20px}
+#swipe{position:absolute;right:44px;bottom:34px;z-index:22;display:flex;align-items:center;gap:10px;background:var(--purple);color:#fff;font-weight:800;font-size:30px;padding:14px 22px 14px 30px;border-radius:44px;box-shadow:0 8px 22px rgba(107,47,148,.35)}
+.dark #swipe{background:#fff;color:var(--purple)}
+#swipe .chev{display:flex}
+#swipe .chev span{font-size:40px;line-height:1;font-weight:900;margin-left:-4px}
 </style></head>
 <body><div id="stage"></div>
 <script>
@@ -138,6 +143,9 @@ function build(i){
   const sd=TL.slides[i], cfg=SL[sd.id];
   stage.innerHTML=cfg.html(i)+`<img id="char" src="char.png"><div id="bubble"><span class="who">새별이</span><span id="btxt"></span></div>`;
   stage.className=cfg.dark?'dark':'';
+  if(!window.REEL){ const n=TL.slides.length;
+    if(!stage.querySelector('.hdr')) stage.insertAdjacentHTML('beforeend',`<div id="pgx">${String(i+1).padStart(2,'0')} / ${n}</div>`);
+    if(i<n-1) stage.insertAdjacentHTML('beforeend',`<div id="swipe">옆으로 넘겨보세요<span class="chev"><span>›</span><span>›</span><span>›</span></span></div>`); }
   S={sd,cfg}; built=i;
 }
 
@@ -160,6 +168,9 @@ function common(t){
   if(cur){ const p=eBack(prog(t,cur.s-.15,cur.s+.2)); $('#btxt').textContent=cur.text; b.style.opacity=1; b.style.transform=`scale(${lerp(.85,1,p)})`; }
   else { b.style.opacity=0; }
   document.querySelectorAll('.spark').forEach(s=>{const sp=+s.dataset.sp,ph=+s.dataset.ph; const y=(+s.dataset.y - t*40*sp+H*2)%H; s.style.left=(+s.dataset.x+Math.sin(t*sp+ph)*20)+'px'; s.style.top=y+'px'; s.style.opacity=(dark?.25:.35)+.4*Math.sin(t*2*sp+ph)**2;});
+  const sw=$('#swipe'); if(sw){ const q=eOut(prog(t,1.0,1.6)); setT(sw,{opacity:q,transform:`translateX(${(1-q)*80+Math.sin(t*5)*6}px)`});
+    sw.querySelectorAll('.chev span').forEach((c,k)=>c.style.opacity=.35+.65*Math.max(0,Math.sin(t*5-k*.9)));}
+  const pg=$('#pgx'); if(pg) setT(pg,{opacity:prog(t,.2,.6)});
   // header slide-in
   const hd=document.querySelector('.hdr'); if(hd) setT(hd,{opacity:prog(t,0,.4),transform:`translateY(${(1-eOut(prog(t,0,.5)))*-30}px)`});
   const ti=document.querySelector('.title'); if(ti) setT(ti,{opacity:prog(t,.1,.5),transform:`translateY(${(1-eOut(prog(t,.1,.7)))*40}px)`});
