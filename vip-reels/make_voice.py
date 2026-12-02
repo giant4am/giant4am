@@ -5,7 +5,7 @@ SR, TOTAL = 44100, 37.4
 S = [6.6 + 2.9 * i for i in range(6)]
 A = [S[i] + o for i, o in enumerate([1.02, 1.20, 0.97, 1.05, 1.30, 2.00])]
 T_OUT = 26.8 + 4.0
-CUES = [(f'n{i+1}', A[i] + 0.22) for i in range(6)] + [('tag', T_OUT + 1.65)]
+CUES = [('intro', 1.0)] + [(f'n{i+1}', A[i] + 0.22) for i in range(6)] + [('tag', T_OUT + 1.65)]
 
 def load(name):
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', f'narration/{name}.mp3', '-ac', '1', '-ar', str(SR), '-f', 's16le', '-'],
