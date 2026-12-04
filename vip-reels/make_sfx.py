@@ -4,7 +4,7 @@ from scipy.signal import butter, sosfilt
 from scipy.io import wavfile
 
 SR = 44100
-D = 4.2            # extra wait before the cards (matches T_CARDS=10.8 in index.html)
+D = 5.9            # extra wait before the cards (matches T_CARDS=12.5 in index.html)
 TOTAL = 37.4 + D
 rng = np.random.default_rng(3)
 mix = np.zeros((int(SR * TOTAL), 2))
@@ -245,11 +245,9 @@ for o in (.45, .9, 1.35): add(kick(), At[3] + o, .4); add(clap1(), At[3] + o + .
 # 5 행복박사 — rocket launch whistle -> firework BANG + crackle
 add(rocket(At[4] - Bt[4]), Bt[4], .28, -.3)
 add(boom(1.2), At[4], .55, -.3); add(crackle(1.8, 120), At[4] + .08, .32, -.3); add(crackle(1.6, 80), At[4] + .2, .22, .3)
-# 6 늘배움 — spotlight drumroll -> biggest hit (boom + stab + crash) + cheer
-add(drumroll(At[5] - (S[5] + .7)), S[5] + .7, .42)
-add(whoosh(1.0, 300, 5000), At[5] - 1.0, .18)
-add(boom(2.0), At[5], .85); add(stab(196.0), At[5], .38); add(crash(2.6), At[5], .32)
-add_st(applause(1.6, 30), At[5] + .25, .22)
+# 6 늘배움 — same as 행복박사: rocket launch whistle -> firework BANG + crackle
+add(rocket(At[4] - Bt[4]), At[5] - (At[4] - Bt[4]), .28, .3)
+add(boom(1.2), At[5], .55, .3); add(crackle(1.8, 120), At[5] + .08, .32, .3); add(crackle(1.6, 80), At[5] + .2, .22, -.3)
 
 # ---- all cards glow (24.6s)
 add(shimmer(1.6, 18, 2500, 6000, .5), 24.6 + D, .07)

@@ -122,7 +122,7 @@ const NAMES=['드림소운','쿠킹밀리','단아한재경','와이키키','행
 const W=540,H=960, GROUND=838, CH_H=182;
 const SLOT_XY=[[155,272],[385,272],[155,387],[385,387],[155,502],[385,502]]; // card centres
 const SMALL=0.62;
-const T_OPEN=3.6, T_DOOR=5.0, T_CARDS=10.8, SLOT=2.9;   // cards wait for the intro narration
+const T_OPEN=3.6, T_DOOR=5.0, T_CARDS=12.5, SLOT=2.9;   // cards wait for the intro narration
 const T_ALL=T_CARDS+NAMES.length*SLOT;   // 24.0
 const T_END=T_ALL+2.8, T_OUT=T_END+4.0, TOTAL=T_OUT+6.6;
 const TRAVEL=0.7;
@@ -187,7 +187,7 @@ function cheer(i,c){
   } return [0,0,0];
 }
 function finaleHop(t){
-  for(const s of [T_DOOR+2.7,T_DOOR+3.4,T_END+0.3,T_END+0.9]){
+  for(const s of [T_DOOR+2.7,T_DOOR+3.4,T_DOOR+5.4,T_DOOR+6.0,T_END+0.3,T_END+0.9]){
     if(t>=s-0.12&&t<s) return [0,Math.sin(prog(t,s-0.12,s)*Math.PI)*0.1];
     if(t>=s&&t<s+0.48){const q=prog(t,s,s+0.48);return [Math.sin(q*Math.PI)*22,-Math.sin(q*Math.PI)*0.05];}
   } return [0,0];
