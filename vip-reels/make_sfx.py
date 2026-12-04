@@ -4,7 +4,7 @@ from scipy.signal import butter, sosfilt
 from scipy.io import wavfile
 
 SR = 44100
-D = 5.9            # extra wait before the cards (matches T_CARDS=12.5 in index.html)
+D = 8.0            # extra wait before the cards (matches T_CARDS=14.6 in index.html)
 TOTAL = 37.4 + D
 rng = np.random.default_rng(3)
 mix = np.zeros((int(SR * TOTAL), 2))
@@ -62,19 +62,24 @@ pad = noise_band(3.2, 300, 1800); pad *= env(len(pad), 1.2, 1.4, 1.5) * np.minim
 add(pad / np.abs(pad).max(), 0.2, .10)
 add(shimmer(1.4, 10, 3000, 6000, .45), 2.0, .07)
 
-# ---- door opening (3.6-5.0s)
+# ---- doors: latch + crack on "짠" (3.6s), slow creak under the narration, wide swing at 11.4-13.2s
 click = noise_band(.06, 1500, 5000) * env(int(.06 * SR), .001, .015)          # latch
 add(click / np.abs(click).max(), 3.55, .35, -.2)
 add(click / np.abs(click).max(), 3.60, .30, .2)
-t = np.arange(int(1.9 * SR)) / SR
-rumble = np.sin(2 * np.pi * 55 * t + 2 * np.sin(2 * np.pi * .7 * t)) * env(len(t), .5, .9, 1.2)
-add(rumble, 3.6, .22)
-wh = sweep_noise(1.8, 250, 2200); wh *= env(len(wh), .7, .8, 1.6)
+t = np.arange(int(1.2 * SR)) / SR
+add(np.sin(2 * np.pi * 55 * t) * env(len(t), .2, .6, 1.2), 3.6, .16)
+add(shimmer(1.6, 14, 2500, 6500, .6), 3.7, .07)
+creak = sweep_noise(6.5, 180, 420, .25); creak = creak / np.abs(creak).max() * np.minimum(1, np.arange(len(creak)) / SR / 1.5) * np.minimum(1, (6.5 - np.arange(len(creak)) / SR) / 1.5)
+add(creak, 4.6, .07)
+add(shimmer(1.3, 8, 3000, 6500, .5), 6.7, .05); add(shimmer(1.3, 8, 3000, 6500, .5), 9.7, .05)
+T_SWING = 11.4
+t = np.arange(int(2.4 * SR)) / SR
+rumble = np.sin(2 * np.pi * 55 * t + 2 * np.sin(2 * np.pi * .7 * t)) * env(len(t), .6, 1.0, 1.2)
+add(rumble, T_SWING, .22)
+wh = sweep_noise(2.2, 250, 2200); wh *= env(len(wh), .9, .9, 1.6)
 wh /= np.abs(wh).max()
-add(wh, 3.6, .38, -.35); add(np.roll(wh, 900), 3.6, .38, .35)                   # two doors, L/R
-for k, f in enumerate([523.25, 659.25, 783.99, 1046.5, 1318.5]):              # warm reveal chime (C major)
-    add(bell(f, 2.6, .7), 4.55 + k * .07, .16, -.5 + k * .25)
-add(shimmer(2.0, 22, 2500, 6500, .6), 4.6, .09)
+add(wh, T_SWING, .38, -.35); add(np.roll(wh, 900), T_SWING, .38, .35)
+add(shimmer(2.2, 24, 2500, 6500, .6), T_SWING + 1.3, .09)
 
 # ---- six names: a different, punchy entrance sound for each (timings mirror FX in index.html)
 def add_st(sig, t0, gain):
