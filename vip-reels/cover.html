@@ -1,17 +1,23 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><title>Reels Cover</title>
-<!-- MISASI brand kit: Noto Sans KR Black/ExtraBold · yellow #F7DC8B (pill) · accent yellow #F6D77B · purple #4B2183 · deep purple #3E1A6E · main #470070 · white -->
+<!-- MISASI thumbnail format (matches the existing series): yellow pill #F8DC8A + purple text, purple pill #4C2184 + white text,
+     2-line title white / yellow #F6D77B, Noto Sans KR Black, muted dark-purple bottom gradient -->
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@800;900&display=swap" rel="stylesheet">
 <style>
   html,body{margin:0;background:#000}
   #c{position:relative;width:1080px;height:1920px;overflow:hidden;background:url(cover_smile.jpg) center/cover;font-family:'Noto Sans KR',sans-serif}
-  #g{position:absolute;left:0;right:0;bottom:0;height:644px;background:linear-gradient(180deg,rgba(42,0,66,0),rgba(42,0,66,.62) 25%,rgba(42,0,66,.9) 55%,rgba(42,0,66,.95))}  /* main #470070 toned down to #2A0042; 70% of the previous height */
-  #t{position:absolute;left:0;right:0;top:1325px;text-align:center}
-  .pill{display:inline-block;background:#F7DC8B;color:#3E1A6E;font-weight:800;font-size:34px;padding:12px 34px;border-radius:999px;letter-spacing:.02em}
-  .l1{color:#fff;font-weight:900;font-size:62px;margin-top:30px;letter-spacing:-.02em;text-shadow:0 3px 12px rgba(25,0,40,.6)}
-  .l2{color:#F6D77B;font-weight:900;font-size:104px;margin-top:6px;letter-spacing:-.03em;text-shadow:0 4px 16px rgba(25,0,40,.65)}
+  #g{position:absolute;left:0;right:0;bottom:0;height:900px;
+     background:linear-gradient(180deg,rgba(40,20,58,0) 0%,rgba(40,20,58,.55) 14%,rgba(36,17,54,.86) 30%,rgba(40,22,60,.9) 60%,rgba(44,24,64,.9) 100%)}
+  #t{position:absolute;left:0;right:0;top:1118px;text-align:center}
+  .pill{display:inline-block;border-radius:999px;font-weight:800;line-height:1;letter-spacing:-.01em}
+  .y{background:#F8DC8A;color:#4B2183;font-size:44px;padding:16px 46px}
+  .p{background:#4C2184;color:#fff;font-size:40px;padding:16px 44px;margin-top:26px}
+  .l1{white-space:nowrap;color:#fff;font-weight:900;font-size:66px;letter-spacing:-.03em;margin-top:44px;line-height:1.2;text-shadow:0 3px 10px rgba(15,5,25,.45)}
+  .l2{white-space:nowrap;color:#F6D77B;font-weight:900;font-size:88px;letter-spacing:-.03em;margin-top:6px;line-height:1.2;text-shadow:0 3px 10px rgba(15,5,25,.45)}
 </style></head><body>
 <div id="c"><div id="g"></div>
-  <div id="t"><span class="pill">2026 미사시 VIP</span>
+  <div id="t">
+    <span class="pill y">2026 미사시 VIP</span><br>
+    <span class="pill p">기여 3명 + 참여 3명 = 감사의 저녁</span>
     <div class="l1">한국에 단 하나뿐인 구찌 레스토랑으로</div>
     <div class="l2">6명을 초대한 이유</div></div>
 </div></body></html>
