@@ -4,7 +4,8 @@ from scipy.signal import butter, sosfilt
 from scipy.io import wavfile
 
 SR = 44100
-TOTAL = 37.4
+D = 4.2            # extra wait before the cards (matches T_CARDS=10.8 in index.html)
+TOTAL = 37.4 + D
 rng = np.random.default_rng(3)
 mix = np.zeros((int(SR * TOTAL), 2))
 
@@ -218,7 +219,7 @@ def glide2(f0, f1, d):
     t = tt(d); return np.sin(2 * np.pi * np.cumsum(f0 * (f1 / f0) ** (t / d)) / SR) * np.sin(np.pi * t / d) ** .5
 
 
-S = [6.6 + 2.9 * i for i in range(6)]
+S = [6.6 + D + 2.9 * i for i in range(6)]
 FX = [(0.70, 1.02), (0.70, 1.20), (0.75, 0.97), (0.70, 1.05), (0.75, 1.30), (1.75, 2.00)]
 Bt = [S[i] + FX[i][0] for i in range(6)]; At = [S[i] + FX[i][1] for i in range(6)]
 
@@ -251,10 +252,10 @@ add(boom(2.0), At[5], .85); add(stab(196.0), At[5], .38); add(crash(2.6), At[5],
 add_st(applause(1.6, 30), At[5] + .25, .22)
 
 # ---- all cards glow (24.6s)
-add(shimmer(1.6, 18, 2500, 6000, .5), 24.6, .07)
+add(shimmer(1.6, 18, 2500, 6000, .5), 24.6 + D, .07)
 
 # ---- finale (27.0s): poppers, crash, crowd cheering + whistles + big applause
-TE = 26.8 + .2
+TE = 26.8 + D + .2
 add(kick(160, 40, .5), TE - .02, .5); add(crash(3.0), TE, .3)
 add(crackle(1.5, 80), TE, .25); add(crackle(1.2, 50), TE + .12, .2, .4)
 add_st(crowd_cheer(3.6, 50), TE + .05, .55)
@@ -263,7 +264,7 @@ add(whistle(), TE + .7, .12, -.5); add(whistle(), TE + 1.6, .10, .5)
 add(shimmer(2.5, 25, 2500, 7000, .6), TE + .1, .06)
 
 # ---- outro (30.8s): wipe to the MISASI logo
-TO = 30.8
+TO = 30.8 + D
 add(whoosh(.9, 300, 3800), TO - .15, .28)
 sw2 = whoosh(.9, 700, 3000); sw2 *= .6 + .4 * np.sin(2 * np.pi * 10 * tt(len(sw2) / SR))[:len(sw2)]
 add(sw2, TO + .35, .25)
