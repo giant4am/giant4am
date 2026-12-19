@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { RecruitBanner } from "@/components/RecruitBanner";
 import {
   CHALLENGES,
@@ -8,7 +7,6 @@ import {
   PENDING,
   PHILOSOPHY,
   PROMISES,
-  RECRUIT,
   won,
 } from "@/data/recruit";
 
@@ -55,13 +53,14 @@ export default function Home() {
               <li key={t} className="whitespace-nowrap rounded-2xl bg-white px-2 py-2.5 text-center shadow-sm">{t}</li>
             ))}
           </ul>
+          <a href="#recruit" className="mt-1 flex min-h-[48px] items-center justify-between rounded-2xl border border-brand-line bg-white px-4 text-[0.95rem] font-bold text-brand">
+            <span>📣 2027 멤버십 모집 중 · 12월 28일 마감</span>
+            <span aria-hidden>↓</span>
+          </a>
         </div>
       </section>
 
-      {/* 2. 바로 아래 모집 안내 */}
-      <RecruitBanner />
-
-      {/* 3. 미·사·시 */}
+      {/* 2. 미·사·시 */}
       <section className="container-m py-10" aria-labelledby="philosophy-title">
         <h2 id="philosophy-title" className="h2">미사시라는 이름에 담은 마음</h2>
         <ul className="mt-6 flex flex-col gap-3">
@@ -152,7 +151,10 @@ export default function Home() {
         </ol>
       </section>
 
-      {/* 8. 자주 묻는 질문 */}
+      {/* 8. 2027 멤버십 모집 (소개를 다 본 뒤) */}
+      <RecruitBanner />
+
+      {/* 9. 자주 묻는 질문 */}
       <section className="bg-brand-soft py-10" aria-labelledby="faq-title">
         <div className="container-m">
           <h2 id="faq-title" className="h2">자주 묻는 질문</h2>
@@ -170,16 +172,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 9. 마지막 신청 버튼 */}
-      <section className="container-m py-10">
-        <div className="rounded-3xl border-2 border-brand p-6 text-center">
-          <h2 className="h2">2027년, 좋은 습관을 함께 만들어요</h2>
-          <p className="mt-2 text-ink">신청 마감 {RECRUIT.schedule[0].date}</p>
-          <Link href="/apply" className="btn-primary mt-5 min-h-[58px] text-[1.1rem]">
-            {RECRUIT.year} 멤버십 신청하기
-          </Link>
-        </div>
-      </section>
     </>
   );
 }

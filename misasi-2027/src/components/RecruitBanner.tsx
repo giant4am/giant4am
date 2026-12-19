@@ -19,7 +19,7 @@ export function RecruitBanner() {
   const closed = left !== null && left < 0;
 
   return (
-    <section aria-labelledby="recruit-title" className="container-m -mt-2 pb-10">
+    <section id="recruit" aria-labelledby="recruit-title" className="container-m scroll-mt-24 py-10">
       <div className="rounded-3xl bg-brand p-6 text-white shadow-lg">
         <p className="text-[0.95rem] font-bold text-white/85">{RECRUIT.year} 멤버십</p>
         <h2 id="recruit-title" className="mt-1 text-[1.5rem] font-black leading-snug">
