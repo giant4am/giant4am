@@ -13,6 +13,7 @@ function daysLeft(): number | null {
 
 export function RecruitBanner() {
   const [left, setLeft] = useState<number | null>(null);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- 오늘 날짜는 브라우저에서만 계산 (서버 렌더와 어긋나지 않게)
   useEffect(() => setLeft(daysLeft()), []);
 
   const closed = left !== null && left < 0;

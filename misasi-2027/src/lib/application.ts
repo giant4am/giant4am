@@ -1,6 +1,7 @@
 // 2027 멤버십 신청서 타입과 검증 규칙 (화면·서버 공용)
-import { isLabId, type LabId } from "@/data/labs";
-import type { DiagnosisResult } from "@/data/diagnosis";
+// 기준: Master.md 신청 화면 7단계 + 2026-12-19 사용자 결정
+//  - 소속팀 없음. 다섯 가지 챌린지 중 1개 이상 필수(복수 가능), 연금·AI도 선택 가능
+import { CHALLENGES, PROMISES, RECRUIT } from "@/data/recruit";
 
 export const COHORT_YEAR = 2027;
 
@@ -8,18 +9,18 @@ export type MemberType = "new" | "returning";
 
 export type ApplicationStatus =
   | "received" // 접수
-  | "reviewing" // 검토
-  | "approved" // 승인
-  | "paid" // 결제 확인
+  | "selected" // 선정 (입금 대기)
+  | "not_selected" // 미선정
+  | "paid" // 입금 확인
   | "registered" // 등록 완료
   | "on_hold" // 보류
   | "cancelled"; // 취소
 
 export const STATUS_LABEL: Record<ApplicationStatus, string> = {
   received: "접수",
-  reviewing: "검토 중",
-  approved: "승인",
-  paid: "결제 확인",
+  selected: "선정 · 입금 대기",
+  not_selected: "미선정",
+  paid: "입금 확인",
   registered: "등록 완료",
   on_hold: "보류",
   cancelled: "취소",
@@ -27,92 +28,100 @@ export const STATUS_LABEL: Record<ApplicationStatus, string> = {
 
 export const STATUS_ORDER: ApplicationStatus[] = [
   "received",
-  "reviewing",
-  "approved",
+  "selected",
   "paid",
   "registered",
+  "not_selected",
   "on_hold",
   "cancelled",
 ];
 
-export const TIME_OPTIONS = [
-  { value: "dawn", label: "새벽 (5~7시)" },
-  { value: "morning", label: "오전" },
-  { value: "afternoon", label: "오후" },
-  { value: "evening", label: "저녁·밤" },
-  { value: "weekend", label: "주말" },
+export const CHALLENGE_OPTIONS = CHALLENGES.map((c) => ({ value: c.id as string, label: c.name, icon: c.emoji, desc: c.desc }));
+
+export const PROGRAM_OPTIONS = [
+  { value: "pension", label: "연금 수업", icon: "💰", desc: "주말 격주 · 멤버십 포함" },
+  { value: "ai", label: "AI 수업", icon: "🤖", desc: "주말 격주 · 멤버십 포함" },
 ];
 
-export const PARTICIPATION_OPTIONS = [
-  { value: "zoom", label: "Zoom 모임 위주로 참여" },
-  { value: "mixed", label: "Zoom과 글(서면)을 섞어서" },
-  { value: "written", label: "글(서면) 위주로 참여" },
+export const CORE_VALUE_OPTIONS = [
+  { value: "practice", label: "꾸준한 실천" },
+  { value: "connection", label: "따뜻한 연결" },
+  { value: "growth", label: "나다운 성장" },
+  { value: "sharing", label: "나눔" },
 ];
 
-export const ROLE_OPTIONS = [
-  { value: "leader", label: "팀 리더 역할을 해보고 싶어요" },
-  { value: "supporter", label: "기록·안내·응원 같은 도움 역할이 좋아요" },
-  { value: "member", label: "지금은 참여에 집중할게요" },
-];
+export const PROMISE_COUNT = PROMISES.length;
+
+export function feeFor(t: MemberType | ""): number | null {
+  if (t === "returning") return RECRUIT.fees[0].amount;
+  if (t === "new") return RECRUIT.fees[1].amount;
+  return null;
+}
 
 /** 신청서 입력값 (임시저장 대상) */
 export type ApplicationDraft = {
   memberType: MemberType | "";
+  promises: boolean[]; // 다섯 가지 약속 각각 동의
+  challenges: string[];
+  programs: string[];
+  motivation: string;
+  coreValue: string;
+  habitGoal: string;
+  pledge: string;
+  suggestion: string;
   name: string;
   nickname: string;
   phone: string;
+  payerName: string;
   email: string;
-  motivation: string;
-  labFirst: LabId | "";
-  labSecond: LabId | "";
-  interests: string;
-  freeActivities: string;
-  availableTimes: string[];
-  participation: string;
-  role: string;
-  agreePrinciples: boolean;
+  address: string;
+  agreeFee: boolean;
   agreePrivacy: boolean;
+  agreeSns: boolean;
+  agreeEvent: boolean;
 };
 
 export const EMPTY_DRAFT: ApplicationDraft = {
   memberType: "",
+  promises: Array(PROMISE_COUNT).fill(false),
+  challenges: [],
+  programs: [],
+  motivation: "",
+  coreValue: "",
+  habitGoal: "",
+  pledge: "",
+  suggestion: "",
   name: "",
   nickname: "",
   phone: "",
+  payerName: "",
   email: "",
-  motivation: "",
-  labFirst: "",
-  labSecond: "",
-  interests: "",
-  freeActivities: "",
-  availableTimes: [],
-  participation: "",
-  role: "",
-  agreePrinciples: false,
+  address: "",
+  agreeFee: false,
   agreePrivacy: false,
+  agreeSns: false,
+  agreeEvent: false,
 };
 
 /** 저장된 신청 1건 */
-export type ApplicationRecord = Omit<ApplicationDraft, "memberType" | "labFirst" | "labSecond"> & {
+export type ApplicationRecord = Omit<ApplicationDraft, "memberType" | "promises"> & {
   id: string;
   receiptNo: string;
   cohortYear: number;
   memberType: MemberType;
-  labFirst: LabId;
-  labSecond: LabId | "";
+  agreePromises: boolean;
+  feeKrw: number;
   phoneNormalized: string;
-  diagnosis: DiagnosisResult | null;
   status: ApplicationStatus;
   adminMemo: string;
   isTest: boolean;
-  privacyConsentAt: string;
-  principlesConsentAt: string;
+  consentAt: string;
   consentVersion: string;
   createdAt: string;
   updatedAt: string;
 };
 
-export const CONSENT_VERSION = "2027-draft-1";
+export const CONSENT_VERSION = "2027-draft-2";
 
 export function normalizePhone(v: string): string {
   return v.replace(/[^0-9]/g, "");
@@ -129,42 +138,44 @@ export type FieldErrors = Partial<Record<keyof ApplicationDraft, string>>;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// 단계 번호: 0 신청 유형 · 1 약속 · 2 챌린지 · 3 나의 마음 · 4 기본 정보 · 5 회비·동의 · 6 최종 확인
+export const STEP_NAMES = ["신청 유형", "미사시의 약속", "챌린지 선택", "나의 마음", "기본 정보", "회비와 동의", "최종 확인"];
+
 /** 단계별 검증. step 생략 시 전체 검증 */
 export function validateDraft(d: ApplicationDraft, step?: number): FieldErrors {
   const e: FieldErrors = {};
   const all = step === undefined;
   if (all || step === 0) {
     if (d.memberType !== "new" && d.memberType !== "returning")
-      e.memberType = "신규 멤버인지, 기존 멤버인지 골라주세요.";
+      e.memberType = "기존 멤버인지, 신규 멤버인지 골라주세요.";
   }
   if (all || step === 1) {
-    if (d.name.trim().length < 2) e.name = "이름을 2글자 이상 적어주세요.";
+    if (d.promises.length !== PROMISE_COUNT || d.promises.some((p) => !p))
+      e.promises = "다섯 가지 약속 모두에 동의해 주셔야 신청할 수 있어요.";
+  }
+  if (all || step === 2) {
+    if (d.challenges.length === 0) e.challenges = "챌린지를 1개 이상 골라주세요.";
+  }
+  if (all || step === 3) {
+    if (d.motivation.trim().length < 5) e.motivation = "가입 이유를 한두 문장으로 적어주세요.";
+    else if (d.motivation.length > 1000) e.motivation = "1000글자 안으로 적어주세요.";
+    if (!CORE_VALUE_OPTIONS.some((o) => o.value === d.coreValue)) e.coreValue = "가장 공감하는 가치를 하나 골라주세요.";
+    if (d.habitGoal.length > 500) e.habitGoal = "500글자 안으로 적어주세요.";
+    if (d.pledge.length > 500) e.pledge = "500글자 안으로 적어주세요.";
+    if (d.suggestion.length > 500) e.suggestion = "500글자 안으로 적어주세요.";
+  }
+  if (all || step === 4) {
+    if (d.name.trim().length < 2) e.name = "실명을 2글자 이상 적어주세요.";
     else if (d.name.trim().length > 30) e.name = "이름이 너무 길어요. 30글자 안으로 적어주세요.";
     if (d.nickname.trim().length < 1) e.nickname = "미사시에서 불릴 닉네임을 적어주세요.";
     else if (d.nickname.trim().length > 20) e.nickname = "닉네임은 20글자 안으로 적어주세요.";
-    const p = normalizePhone(d.phone);
-    if (!/^01[0-9]{8,9}$/.test(p)) e.phone = "휴대폰 번호를 다시 확인해 주세요. (예: 010-1234-5678)";
-    if (!EMAIL_RE.test(d.email.trim())) e.email = "이메일 주소를 다시 확인해 주세요. (예: misasi@naver.com)";
-  }
-  if (all || step === 2) {
-    if (d.motivation.trim().length < 5) e.motivation = "가입 동기를 한두 문장으로 적어주세요.";
-    else if (d.motivation.length > 1000) e.motivation = "1000글자 안으로 적어주세요.";
-  }
-  if (all || step === 3) {
-    if (!isLabId(d.labFirst)) e.labFirst = "1순위 연구소를 골라주세요.";
-    if (d.labSecond && !isLabId(d.labSecond)) e.labSecond = "2순위 연구소를 다시 골라주세요.";
-    if (d.labSecond && d.labSecond === d.labFirst) e.labSecond = "1순위와 다른 연구소를 골라주세요.";
-    if (d.interests.length > 500) e.interests = "500글자 안으로 적어주세요.";
-    if (d.freeActivities.length > 500) e.freeActivities = "500글자 안으로 적어주세요.";
-  }
-  if (all || step === 4) {
-    if (d.availableTimes.length === 0) e.availableTimes = "활동 가능한 시간을 하나 이상 골라주세요.";
-    if (!PARTICIPATION_OPTIONS.some((o) => o.value === d.participation))
-      e.participation = "참여 방식을 골라주세요.";
-    if (!ROLE_OPTIONS.some((o) => o.value === d.role)) e.role = "역할 희망 여부를 골라주세요.";
+    if (!/^01[0-9]{8,9}$/.test(normalizePhone(d.phone))) e.phone = "휴대폰 번호를 다시 확인해 주세요. (예: 010-1234-5678)";
+    if (d.payerName.trim().length < 2) e.payerName = "입금하실 분의 이름을 적어주세요.";
+    if (d.email.trim() && !EMAIL_RE.test(d.email.trim())) e.email = "이메일 주소를 다시 확인해 주세요. (예: misasi@naver.com)";
+    if (d.address.length > 200) e.address = "200글자 안으로 적어주세요.";
   }
   if (all || step === 5) {
-    if (!d.agreePrinciples) e.agreePrinciples = "운영 원칙에 동의해 주셔야 신청할 수 있어요.";
+    if (!d.agreeFee) e.agreeFee = "회비와 입금 방법을 확인했다고 체크해 주세요.";
     if (!d.agreePrivacy) e.agreePrivacy = "개인정보 수집·이용에 동의해 주셔야 신청할 수 있어요.";
   }
   return e;
@@ -174,27 +185,36 @@ export function validateDraft(d: ApplicationDraft, step?: number): FieldErrors {
 export function sanitizeDraft(raw: unknown): ApplicationDraft {
   const r = (raw ?? {}) as Record<string, unknown>;
   const s = (v: unknown, max = 1000) => (typeof v === "string" ? v.slice(0, max) : "");
-  const times = Array.isArray(r.availableTimes)
-    ? r.availableTimes.filter((t): t is string => TIME_OPTIONS.some((o) => o.value === t))
-    : [];
+  const pick = (v: unknown, opts: { value: string }[]) =>
+    Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === "string" && opts.some((o) => o.value === x)))] : [];
+  const promises = Array.isArray(r.promises) ? r.promises.slice(0, PROMISE_COUNT).map((p) => p === true) : [];
+  while (promises.length < PROMISE_COUNT) promises.push(false);
   return {
     memberType: r.memberType === "new" || r.memberType === "returning" ? r.memberType : "",
+    promises,
+    challenges: pick(r.challenges, CHALLENGE_OPTIONS),
+    programs: pick(r.programs, PROGRAM_OPTIONS),
+    motivation: s(r.motivation, 1000).trim(),
+    coreValue: CORE_VALUE_OPTIONS.some((o) => o.value === r.coreValue) ? (r.coreValue as string) : "",
+    habitGoal: s(r.habitGoal, 500).trim(),
+    pledge: s(r.pledge, 500).trim(),
+    suggestion: s(r.suggestion, 500).trim(),
     name: s(r.name, 30).trim(),
     nickname: s(r.nickname, 20).trim(),
     phone: s(r.phone, 20).trim(),
+    payerName: s(r.payerName, 30).trim(),
     email: s(r.email, 100).trim(),
-    motivation: s(r.motivation, 1000).trim(),
-    labFirst: isLabId(r.labFirst) ? r.labFirst : "",
-    labSecond: isLabId(r.labSecond) ? r.labSecond : "",
-    interests: s(r.interests, 500).trim(),
-    freeActivities: s(r.freeActivities, 500).trim(),
-    availableTimes: [...new Set(times)],
-    participation: s(r.participation, 20),
-    role: s(r.role, 20),
-    agreePrinciples: r.agreePrinciples === true,
+    address: s(r.address, 200).trim(),
+    agreeFee: r.agreeFee === true,
     agreePrivacy: r.agreePrivacy === true,
+    agreeSns: r.agreeSns === true,
+    agreeEvent: r.agreeEvent === true,
   };
 }
 
-export const DRAFT_STORAGE_KEY = "misasi.apply.draft.v1";
+export const optLabel = (opts: { value: string; label: string }[], v: string) => opts.find((o) => o.value === v)?.label ?? v;
+export const optLabels = (opts: { value: string; label: string }[], vs: string[]) =>
+  vs.length ? vs.map((v) => optLabel(opts, v)).join(", ") : "-";
+
+export const DRAFT_STORAGE_KEY = "misasi.apply.draft.v2";
 export const SUBMITTED_STORAGE_KEY = "misasi.apply.submitted.v1";

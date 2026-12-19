@@ -28,28 +28,35 @@ create table if not exists public.applications (
   nickname text not null,
   phone text not null,
   phone_normalized text not null,
-  email text not null,
-  motivation text not null default '',
-  lab_first text not null check (lab_first in ('health','finance','ai','relation','record')),
-  lab_second text check (lab_second in ('health','finance','ai','relation','record')),
-  interests text not null default '',
-  free_activities text not null default '',
-  available_times text[] not null default '{}',
-  participation text not null default '',
-  role_preference text not null default '',
-  diagnosis jsonb,
-  agree_principles boolean not null,
+  email text not null default '',
+  payer_name text not null,
+  address text not null default '',
+  -- 소속팀 없음. 다섯 가지 챌린지 중 1개 이상 필수(복수), 연금·AI 선택 (2026-12-19)
+  challenges text[] not null
+    check (cardinality(challenges) >= 1
+       and challenges <@ array['bookp','geuntech','writing','monthly','pilsa']::text[]),
+  programs text[] not null default '{}'
+    check (programs <@ array['pension','ai']::text[]),
+  motivation text not null,
+  core_value text not null check (core_value in ('practice','connection','growth','sharing')),
+  habit_goal text not null default '',
+  pledge text not null default '',
+  suggestion text not null default '',
+  fee_krw int not null check (fee_krw in (200000, 240000)),
+  agree_promises boolean not null,
+  agree_fee boolean not null,
   agree_privacy boolean not null,
-  principles_consent_at timestamptz not null,
-  privacy_consent_at timestamptz not null,
+  agree_sns boolean not null default false,     -- 선택 동의
+  agree_event boolean not null default false,   -- 선택 동의
+  consent_at timestamptz not null,
   consent_version text not null,
   status text not null default 'received'
-    check (status in ('received','reviewing','approved','paid','registered','on_hold','cancelled')),
+    check (status in ('received','selected','not_selected','paid','registered','on_hold','cancelled')),
   admin_memo text not null default '',
   is_test boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  constraint applications_consent_required check (agree_principles and agree_privacy)
+  constraint applications_consent_required check (agree_promises and agree_fee and agree_privacy)
 );
 
 -- 같은 연도에 같은 연락처로 중복 신청 방지 (취소된 신청은 제외)

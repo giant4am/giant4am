@@ -8,14 +8,13 @@ import { supabaseConfig } from "./env";
 import {
   COHORT_YEAR,
   CONSENT_VERSION,
+  feeFor,
   normalizePhone,
   type ApplicationDraft,
   type ApplicationRecord,
   type ApplicationStatus,
 } from "./application";
-import type { DiagnosisResult } from "@/data/diagnosis";
 import { DEFAULT_SETTINGS, type SiteSettings } from "./settings";
-import type { LabId } from "@/data/labs";
 
 export type StatusHistory = {
   applicationId: string;
@@ -40,29 +39,25 @@ function newReceiptNo(): string {
   return `M${String(COHORT_YEAR).slice(2)}-${s}`;
 }
 
-function buildRecord(
-  d: ApplicationDraft,
-  diagnosis: DiagnosisResult | null,
-  isTest: boolean,
-): ApplicationRecord {
+function buildRecord(d: ApplicationDraft, isTest: boolean): ApplicationRecord {
   const now = new Date().toISOString();
+  const { promises, ...rest } = d;
+  const memberType = d.memberType as ApplicationRecord["memberType"];
   return {
-    ...d,
+    ...rest,
     id: randomUUID(),
     receiptNo: newReceiptNo(),
     cohortYear: COHORT_YEAR,
-    memberType: d.memberType as ApplicationRecord["memberType"],
-    labFirst: d.labFirst as LabId,
-    labSecond: d.labSecond,
+    memberType,
+    agreePromises: promises.every(Boolean),
+    feeKrw: feeFor(memberType) ?? 0, // 회비는 서버에서 계산
     phone: d.phone,
     phoneNormalized: normalizePhone(d.phone),
     email: d.email.toLowerCase(),
-    diagnosis,
     status: "received",
     adminMemo: "",
     isTest,
-    privacyConsentAt: now,
-    principlesConsentAt: now,
+    consentAt: now,
     consentVersion: CONSENT_VERSION,
     createdAt: now,
     updatedAt: now,
@@ -70,7 +65,7 @@ function buildRecord(
 }
 
 interface Store {
-  createApplication(d: ApplicationDraft, diagnosis: DiagnosisResult | null, isTest: boolean): Promise<CreateResult>;
+  createApplication(d: ApplicationDraft, isTest: boolean): Promise<CreateResult>;
   listApplications(): Promise<ApplicationRecord[]>;
   updateApplication(id: string, patch: { status?: ApplicationStatus; adminMemo?: string }): Promise<ApplicationRecord | null>;
   listHistory(id: string): Promise<StatusHistory[]>;
@@ -123,7 +118,7 @@ function withLock<T>(fn: () => Promise<T>): Promise<T> {
 }
 
 const fileStore: Store = {
-  createApplication(d, diagnosis, isTest) {
+  createApplication(d, isTest) {
     return withLock(async () => {
       const data = await readFile();
       const phone = normalizePhone(d.phone);
@@ -131,7 +126,7 @@ const fileStore: Store = {
         (a) => a.cohortYear === COHORT_YEAR && a.phoneNormalized === phone && a.status !== "cancelled",
       );
       if (dup) return { ok: false as const, reason: "duplicate" as const };
-      let rec = buildRecord(d, diagnosis, isTest);
+      let rec = buildRecord(d, isTest);
       while (data.applications.some((a) => a.receiptNo === rec.receiptNo)) rec = { ...rec, receiptNo: newReceiptNo() };
       data.applications.push(rec);
       data.history.push({ applicationId: rec.id, fromStatus: null, toStatus: "received", memo: "신청 접수", changedAt: rec.createdAt });
@@ -191,19 +186,22 @@ function toRow(r: ApplicationRecord): Row {
     phone: r.phone,
     phone_normalized: r.phoneNormalized,
     email: r.email,
+    payer_name: r.payerName,
+    address: r.address,
+    challenges: r.challenges,
+    programs: r.programs,
     motivation: r.motivation,
-    lab_first: r.labFirst,
-    lab_second: r.labSecond || null,
-    interests: r.interests,
-    free_activities: r.freeActivities,
-    available_times: r.availableTimes,
-    participation: r.participation,
-    role_preference: r.role,
-    diagnosis: r.diagnosis,
-    agree_principles: r.agreePrinciples,
+    core_value: r.coreValue,
+    habit_goal: r.habitGoal,
+    pledge: r.pledge,
+    suggestion: r.suggestion,
+    fee_krw: r.feeKrw,
+    agree_promises: r.agreePromises,
+    agree_fee: r.agreeFee,
     agree_privacy: r.agreePrivacy,
-    principles_consent_at: r.principlesConsentAt,
-    privacy_consent_at: r.privacyConsentAt,
+    agree_sns: r.agreeSns,
+    agree_event: r.agreeEvent,
+    consent_at: r.consentAt,
     consent_version: r.consentVersion,
     status: r.status,
     admin_memo: r.adminMemo,
@@ -224,19 +222,22 @@ function fromRow(x: Row): ApplicationRecord {
     phone: x.phone as string,
     phoneNormalized: x.phone_normalized as string,
     email: x.email as string,
+    payerName: (x.payer_name as string) ?? "",
+    address: (x.address as string) ?? "",
+    challenges: (x.challenges as string[]) ?? [],
+    programs: (x.programs as string[]) ?? [],
     motivation: (x.motivation as string) ?? "",
-    labFirst: x.lab_first as LabId,
-    labSecond: ((x.lab_second as LabId | null) ?? "") as LabId | "",
-    interests: (x.interests as string) ?? "",
-    freeActivities: (x.free_activities as string) ?? "",
-    availableTimes: (x.available_times as string[]) ?? [],
-    participation: (x.participation as string) ?? "",
-    role: (x.role_preference as string) ?? "",
-    diagnosis: (x.diagnosis as DiagnosisResult | null) ?? null,
-    agreePrinciples: Boolean(x.agree_principles),
+    coreValue: (x.core_value as string) ?? "",
+    habitGoal: (x.habit_goal as string) ?? "",
+    pledge: (x.pledge as string) ?? "",
+    suggestion: (x.suggestion as string) ?? "",
+    feeKrw: Number(x.fee_krw ?? 0),
+    agreePromises: Boolean(x.agree_promises),
+    agreeFee: Boolean(x.agree_fee),
     agreePrivacy: Boolean(x.agree_privacy),
-    principlesConsentAt: x.principles_consent_at as string,
-    privacyConsentAt: x.privacy_consent_at as string,
+    agreeSns: Boolean(x.agree_sns),
+    agreeEvent: Boolean(x.agree_event),
+    consentAt: x.consent_at as string,
     consentVersion: x.consent_version as string,
     status: x.status as ApplicationStatus,
     adminMemo: (x.admin_memo as string) ?? "",
@@ -260,7 +261,7 @@ function fail(msg: string, err: unknown): never {
 }
 
 const supabaseStore: Store = {
-  async createApplication(d, diagnosis, isTest) {
+  async createApplication(d, isTest) {
     const phone = normalizePhone(d.phone);
     const { data: existing, error: qe } = await sb()
       .from("applications")
@@ -272,7 +273,7 @@ const supabaseStore: Store = {
     if (qe) fail("신청 내역을 확인하지 못했어요.", qe);
     if (existing && existing.length > 0) return { ok: false, reason: "duplicate" };
     for (let i = 0; i < 3; i++) {
-      const rec = buildRecord(d, diagnosis, isTest);
+      const rec = buildRecord(d, isTest);
       const { error } = await sb().from("applications").insert(toRow(rec));
       if (!error) {
         await sb().from("application_status_history").insert({

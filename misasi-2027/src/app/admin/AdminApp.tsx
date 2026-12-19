@@ -2,15 +2,17 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  PARTICIPATION_OPTIONS,
-  ROLE_OPTIONS,
+  CHALLENGE_OPTIONS,
+  CORE_VALUE_OPTIONS,
+  optLabel,
+  optLabels,
+  PROGRAM_OPTIONS,
   STATUS_LABEL,
   STATUS_ORDER,
-  TIME_OPTIONS,
   type ApplicationRecord,
   type ApplicationStatus,
 } from "@/lib/application";
-import { LABS, LAB_MAP, isLabId } from "@/data/labs";
+import { won } from "@/data/recruit";
 import { RECRUIT_STATUS_LABEL, SETTING_FIELDS, type RecruitStatus, type SiteSettings } from "@/lib/settings";
 
 type Status = { configured: boolean; loggedIn: boolean; storage: "supabase" | "local-file"; live: boolean };
@@ -18,8 +20,8 @@ type History = { fromStatus: ApplicationStatus | null; toStatus: ApplicationStat
 
 const STATUS_COLOR: Record<ApplicationStatus, string> = {
   received: "bg-brand-soft text-brand",
-  reviewing: "bg-[#fff7e6] text-[#7a4b00]",
-  approved: "bg-[#e8f1ff] text-[#1d4ed8]",
+  selected: "bg-[#e8f1ff] text-[#1d4ed8]",
+  not_selected: "bg-[#fff7e6] text-[#7a4b00]",
   paid: "bg-[#e6fffa] text-[#0f766e]",
   registered: "bg-ok-soft text-ok",
   on_hold: "bg-[#f2f2f2] text-[#555]",
@@ -28,8 +30,6 @@ const STATUS_COLOR: Record<ApplicationStatus, string> = {
 
 const kst = (iso: string) =>
   new Date(iso).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", dateStyle: "short", timeStyle: "short", hour12: false });
-const label = (opts: { value: string; label: string }[], v: string) => opts.find((o) => o.value === v)?.label ?? v;
-const labName = (v: string) => (isLabId(v) ? `${LAB_MAP[v].emoji} ${LAB_MAP[v].name}` : "-");
 
 export function AdminApp() {
   const [status, setStatus] = useState<Status | null>(null);
@@ -167,7 +167,7 @@ function Applicants({ onAuthLost }: { onAuthLost: () => void }) {
     return base.filter(
       (a) =>
         (!fStatus || a.status === fStatus) &&
-        (!fLab || a.labFirst === fLab) &&
+        (!fLab || a.challenges.includes(fLab) || a.programs.includes(fLab)) &&
         (!s ||
           a.name.toLowerCase().includes(s) ||
           a.nickname.toLowerCase().includes(s) ||
@@ -179,11 +179,11 @@ function Applicants({ onAuthLost }: { onAuthLost: () => void }) {
 
   const counts = useMemo(() => {
     const byStatus = Object.fromEntries(STATUS_ORDER.map((s) => [s, 0])) as Record<ApplicationStatus, number>;
-    const byLab: Record<string, number> = Object.fromEntries(LABS.map((l) => [l.id, 0]));
+    const byLab: Record<string, number> = Object.fromEntries([...CHALLENGE_OPTIONS, ...PROGRAM_OPTIONS].map((l) => [l.value, 0]));
     let returning = 0;
     for (const a of base) {
       byStatus[a.status]++;
-      if (a.status !== "cancelled") byLab[a.labFirst] = (byLab[a.labFirst] ?? 0) + 1;
+      if (a.status !== "cancelled") for (const c of [...a.challenges, ...a.programs]) byLab[c] = (byLab[c] ?? 0) + 1;
       if (a.memberType === "returning") returning++;
     }
     return { byStatus, byLab, returning };
@@ -199,18 +199,20 @@ function Applicants({ onAuthLost }: { onAuthLost: () => void }) {
   return (
     <div className="mt-6 flex flex-col gap-5">
       {/* 요약 */}
-      <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <section className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <Stat label="전체 신청" value={base.length} />
         <Stat label="신규 / 기존" value={`${base.length - counts.returning} / ${counts.returning}`} />
         <Stat label="검토 대기(접수)" value={counts.byStatus.received} />
+        <Stat label="입금 대기(선정)" value={counts.byStatus.selected} />
+        <Stat label="입금 확인" value={counts.byStatus.paid} />
         <Stat label="등록 완료" value={counts.byStatus.registered} />
       </section>
       <section className="card">
-        <h2 className="h3">연구소별 1순위 신청 (취소 제외)</h2>
-        <ul className="mt-3 grid grid-cols-2 gap-2 text-[0.9rem] sm:grid-cols-5">
-          {LABS.map((l) => (
-            <li key={l.id} className="rounded-xl bg-brand-soft px-3 py-2">
-              {l.emoji} {l.name} <strong className="ml-1 text-brand">{counts.byLab[l.id]}</strong>
+        <h2 className="h3">챌린지·수업별 신청 (복수 선택, 취소 제외)</h2>
+        <ul className="mt-3 grid grid-cols-2 gap-2 text-[0.9rem] sm:grid-cols-4">
+          {[...CHALLENGE_OPTIONS, ...PROGRAM_OPTIONS].map((l) => (
+            <li key={l.value} className="rounded-xl bg-brand-soft px-3 py-2">
+              {l.icon} {l.label} <strong className="ml-1 text-brand">{counts.byLab[l.value]}</strong>
             </li>
           ))}
         </ul>
@@ -230,10 +232,10 @@ function Applicants({ onAuthLost }: { onAuthLost: () => void }) {
           </select>
         </div>
         <div>
-          <label htmlFor="fl" className="label">1순위 연구소</label>
+          <label htmlFor="fl" className="label">챌린지·수업</label>
           <select id="fl" className="input" value={fLab} onChange={(e) => setFLab(e.target.value)}>
             <option value="">전체</option>
-            {LABS.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+            {[...CHALLENGE_OPTIONS, ...PROGRAM_OPTIONS].map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
           </select>
         </div>
       </section>
@@ -269,7 +271,7 @@ function Applicants({ onAuthLost }: { onAuthLost: () => void }) {
                 <span className="text-[0.85rem] text-ink-soft">{a.memberType === "new" ? "신규" : "기존"}</span>
                 {a.isTest && <span className="rounded bg-[#fff7e6] px-2 text-[0.75rem] font-bold text-[#7a4b00]">테스트</span>}
                 <span className="basis-full text-[0.85rem] text-ink-soft sm:basis-auto sm:ml-auto">
-                  {labName(a.labFirst)} · {a.receiptNo} · {kst(a.createdAt)}
+                  {won(a.feeKrw)} · {a.receiptNo} · {kst(a.createdAt)}
                 </span>
               </button>
               {openId === a.id && <Detail a={a} onSaved={patchRow} onAuthLost={onAuthLost} />}
@@ -320,16 +322,19 @@ function Detail({ a, onSaved, onAuthLost }: { a: ApplicationRecord; onSaved: (r:
 
   const rows: [string, string][] = [
     ["연락처", a.phone],
-    ["이메일", a.email],
-    ["희망 연구소", `1순위 ${labName(a.labFirst)} / 2순위 ${labName(a.labSecond)}`],
-    ["진단 추천", a.diagnosis ? `${labName(a.diagnosis.primary)} → ${labName(a.diagnosis.secondary)}` : "진단 안 함"],
-    ["세부 관심 분야", a.interests || "-"],
-    ["자유 참여 희망", a.freeActivities || "-"],
-    ["활동 시간", a.availableTimes.map((t) => label(TIME_OPTIONS, t)).join(", ")],
-    ["참여 방식", label(PARTICIPATION_OPTIONS, a.participation)],
-    ["역할 희망", label(ROLE_OPTIONS, a.role)],
-    ["가입 동기", a.motivation],
-    ["동의", `운영 원칙·개인정보 동의 (${kst(a.privacyConsentAt)}, ${a.consentVersion})`],
+    ["입금자명", a.payerName],
+    ["회비", won(a.feeKrw)],
+    ["이메일", a.email || "-"],
+    ["주소", a.address || "-"],
+    ["챌린지", optLabels(CHALLENGE_OPTIONS, a.challenges)],
+    ["연금·AI", optLabels(PROGRAM_OPTIONS, a.programs)],
+    ["가입 이유", a.motivation],
+    ["공감 가치", optLabel(CORE_VALUE_OPTIONS, a.coreValue)],
+    ["만들고 싶은 습관", a.habitGoal || "-"],
+    ["나에게 하는 약속", a.pledge || "-"],
+    ["책·제안", a.suggestion || "-"],
+    ["선택 동의", `SNS 공개 ${a.agreeSns ? "동의" : "미동의"} · 이벤트 활용 ${a.agreeEvent ? "동의" : "미동의"}`],
+    ["필수 동의", `약속·회비·개인정보 (${kst(a.consentAt)}, ${a.consentVersion})`],
   ];
 
   return (
