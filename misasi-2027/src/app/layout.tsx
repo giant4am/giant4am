@@ -11,10 +11,10 @@ export const metadata: Metadata = {
     template: "%s · 미사시",
   },
   description:
-    "40~60대 여성이 함께 기록하고 실천하며 성장하는 커뮤니티, 미사시. 건강·경제연금·AI·관계·기록창작 5대 연구소에서 나만의 성장 목표를 이어가요.",
+    "40~60대 여성이 함께 기록하고 실천하며 성장하는 커뮤니티, 미사시. 좋은 습관으로 단단해지는 나. 독서·운동·기록·배움을 매일 함께 실천해요.",
   openGraph: {
     title: "미사시 MISASI · 미래를 사는 시간",
-    description: "혼자서는 작심삼일, 함께라서 1년을 이어가는 40~60대 여성 성장 커뮤니티",
+    description: "좋은 습관으로 단단해지는 나, 40~60대 여성 성장 커뮤니티",
     url: "https://misasi.kr",
     siteName: "미사시",
     locale: "ko_KR",

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PHILOSOPHY, PROMISES } from "@/data/recruit";
 
 export const metadata: Metadata = {
   title: "미사시 소개",
@@ -13,12 +14,7 @@ const FLOW = [
   { icon: "🎁", title: "나눔", desc: "나의 성장이 사회적 나눔으로 이어져요" },
 ];
 
-const PROMISES = [
-  { title: "자율과 존중", desc: "무엇을, 얼마나 할지는 내가 정해요. 서로의 속도와 선택을 존중해요." },
-  { title: "비교 대신 나의 기록", desc: "다른 사람과 순위를 매기지 않아요. 지난달의 나와 비교해요." },
-  { title: "개인별 성장 관리", desc: "나의 목표, 실천 기록, 결과물을 한곳에서 확인할 수 있도록 준비하고 있어요." },
-  { title: "참여 방식의 다양성", desc: "Zoom 모임이 어려우면 글(서면)로 참여해도 인정돼요." },
-];
+
 
 export default function AboutPage() {
   return (
@@ -33,8 +29,8 @@ export default function AboutPage() {
           성장하도록 돕는 <strong>자기주도 성장 커뮤니티</strong>예요.
         </p>
         <p className="lead mt-3">
-          ‘언젠가 해야지’ 하고 미뤄두었던 건강, 노후 준비, 디지털 배우기, 관계, 나의 이야기 쓰기를
-          오늘의 작은 실천으로 바꾸는 시간입니다.
+          슬로건은 <strong className="text-brand">좋은 습관으로 단단해지는 나</strong>. 독서로 내면을, 운동으로 몸을,
+          기록으로 삶을, 배움으로 미래를 준비해요.
         </p>
       </section>
 
@@ -53,18 +49,28 @@ export default function AboutPage() {
         </ol>
       </section>
 
-      <section aria-labelledby="promise-title">
-        <h2 id="promise-title" className="h2">미사시가 약속하는 것</h2>
+      <section aria-labelledby="mss-title">
+        <h2 id="mss-title" className="h2">미·사·시에 담은 마음</h2>
         <ul className="mt-5 flex flex-col gap-3">
-          {PROMISES.map((p) => (
-            <li key={p.title} className="card">
-              <h3 className="h3 flex items-center gap-2">
-                <span aria-hidden className="text-brand">✔</span> {p.title}
-              </h3>
-              <p className="mt-1 text-[0.95rem] text-ink-soft">{p.desc}</p>
+          {PHILOSOPHY.map((p) => (
+            <li key={p.char} className="card">
+              <h3 className="h3 text-brand">{p.char} · {p.word}</h3>
+              <p className="mt-1 text-ink">{p.desc}</p>
             </li>
           ))}
         </ul>
+      </section>
+
+      <section aria-labelledby="promise-title">
+        <h2 id="promise-title" className="h2">미사시의 다섯 가지 약속</h2>
+        <ol className="mt-5 flex flex-col gap-3">
+          {PROMISES.map((p, i) => (
+            <li key={p.title} className="card">
+              <h3 className="h3">{i + 1}. {p.title}</h3>
+              <p className="mt-1 text-ink">{p.desc}</p>
+            </li>
+          ))}
+        </ol>
       </section>
 
       <section className="rounded-3xl bg-brand-soft p-6">
@@ -75,8 +81,8 @@ export default function AboutPage() {
         </p>
       </section>
 
-      <Link href="/labs" className="btn-primary">
-        <span aria-hidden>🔬</span> 5대 연구소 살펴보기
+      <Link href="/apply" className="btn-primary min-h-[58px] text-[1.1rem]">
+        2027 멤버십 신청하기
       </Link>
     </div>
   );

@@ -1,11 +1,6 @@
-import type { Metadata } from "next";
-import { DiagnosisFlow } from "./DiagnosisFlow";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "나에게 맞는 활동 찾기",
-  description: "9개의 질문으로 나에게 맞는 미사시 연구소와 활동, 참여 방식을 추천받아 보세요.",
-};
-
-export default function DiagnosisPage() {
-  return <DiagnosisFlow />;
+// 1차 모집에서는 사용하지 않는 화면 (연구소 구상 폐기, 소속팀 없음 — 2026-12-19)
+export default function Page() {
+  redirect("/");
 }
