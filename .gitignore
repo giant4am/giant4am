@@ -1,0 +1,4 @@
+# Per-session traces: local only (this repository is public)
+skill-observations/*.log
+skill-observations/last-scan-*.txt
+skill-observations/.skill-load-last
